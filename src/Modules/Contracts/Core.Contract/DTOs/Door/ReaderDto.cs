@@ -6,7 +6,6 @@ public sealed record ReaderDto(
   short SlotNo,
   ReaderMode Mode,
   string Metadata,
-  Vendor Vendor,
   ReaderDirection ReaderDirection,
-  Guid DeviceModuleGuid
+  BaseDto DeviceModule
 );

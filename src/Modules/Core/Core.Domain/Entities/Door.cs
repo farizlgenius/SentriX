@@ -6,7 +6,6 @@ namespace Core.Domain.Entities;
 public sealed class Door : BaseDomain
 {
   public string Name { get; private set; } = string.Empty;
-  public Vendor Vendor { get; private set; }
   public DoorType Type { get; private set; }
   public int DeviceId {get; private set;}
   public string Metadata { get; private set; } = string.Empty;
@@ -23,7 +22,6 @@ public sealed class Door : BaseDomain
   public int LocationId { get; private set; }
   public Door(
     string name,
-    Vendor vendor,
     DoorType type,
     int deviceId,
     string metadata,
@@ -43,7 +41,6 @@ public sealed class Door : BaseDomain
   ) : base(Guid.NewGuid(),externalId,externalIdTwo)
   {
     Name = name;
-    Vendor = vendor;
     Type = type;
     DeviceId = deviceId;
     Metadata = metadata;
@@ -62,7 +59,6 @@ public sealed class Door : BaseDomain
   public Door(
     Guid guid,
     string name,
-    Vendor vendor,
     DoorType type,
     int deviceId,
     string metadata,
@@ -82,10 +78,8 @@ public sealed class Door : BaseDomain
   ) : base(guid,externalId,externalIdTwo)
   {
     ValidationHelper.Name(name);
-    ValidationHelper.Vendor(vendor);
     ValidationHelper.ReaderNumberPerDoor(readers.Count());
     Name = name;
-    Vendor = vendor;
     Type = type;
     DeviceId = deviceId;
     Metadata = metadata;

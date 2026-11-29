@@ -35,21 +35,24 @@ import { OutputStatus } from "../../model/Status/OutputStatus";
 import { StatusHelper } from "../../helper/StatusHelper";
 import { ChangeOfStateEncode } from "../../enum/ChangeOfStateEncode";
 import { HttpStatusCode } from "axios";
+import { Vendor } from "../../enum/Vendor";
 
 // Define Global Variable
 
 export const OUTPUT_TABLE_HEADER: string[] = [
   "Name",
   "Module",
+  "Vendor",
   "Slot",
   "Pulse Time",
   "Status",
   "Action",
 ];
-export const OUTPUT_KEY: string[] = ["name","deviceModule","slotNo","defaultPulse" ];
+export const OUTPUT_KEY: string[] = ["name","deviceModule","device","slotNo","defaultPulse" ];
 
 const Control = () => {
   const { toggleToast } = useToast();
+  const toggleRefresh = () => setRefresh(!refresh);
   const { token } = useAuth();
   const { setPagination } = usePagination();
   const { locationGuid } = useLocation();
@@ -66,7 +69,7 @@ const Control = () => {
   } = usePopup();
   const [refresh, setRefresh] = useState(false);
   const [repeatForm, setRepeatForm] = useState(false);
-  const toggleRefresh = () => setRefresh(!refresh);
+  
   const [form, setForm] = useState<boolean>(false);
   const [formType, setFormType] = useState<FormType>(FormType.CREATE);
 
@@ -153,21 +156,11 @@ const Control = () => {
       ),
     );
     if (res.status == HttpStatusCode.Ok) {
-      res.data.data.items.forEach((a: ControlDto) => {
-        setOutputsDto(prev => (
-          prev.some(x => x.guid == a.guid) ?
-            [...prev]
-            :
-            [
-
-              ...prev,
-              {
-                ...a,
-                metadata: JSON.parse(a.metadata as string)
-              }
-            ]))
-      })
-      //setOutputsDto(res.data.data.items);
+      var extract = res.data.data.items.map((a:ControlDto) => ({
+        ...a,
+        metadata:JSON.parse(a.metadata as string)
+      }))
+      setOutputsDto(extract);
       setPagination(res.data.data);
 
       // Batch set state
@@ -192,6 +185,7 @@ const Control = () => {
       res.data.data.items.forEach((a: ControlDto) => {
         fetchStatus(a.guid);
       });
+
     }
   };
 
@@ -243,7 +237,7 @@ const Control = () => {
       const connection = SignalRService.getConnection();
       connection?.off(SignalRTopic.OUTPUT_STATUS);
     };
-  }, [refresh, locationGuid, token]);
+  }, [ refresh,locationGuid, token]);
 
   {
     /* Button Command */
@@ -285,6 +279,7 @@ const Control = () => {
             )
           ) {
             setRemove(false);
+            setControlPointDto(defaultOutputDto)
             toggleRefresh();
           }
         });
@@ -306,6 +301,7 @@ const Control = () => {
             )
           ) {
             setForm(false);
+            setControlPointDto(defaultOutputDto);
             toggleRefresh();
           }
         });
@@ -325,6 +321,7 @@ const Control = () => {
             )
           ) {
             setForm(false);
+            setControlPointDto(defaultOutputDto);
             toggleRefresh();
           }
         });
@@ -616,6 +613,12 @@ const Control = () => {
               key: "deviceModule",
               content: (data, i) => <TableCell key={i} className="px-4 py-3 text-gray-500 text-start text-theme-sm dark:text-gray-400">
                 {data.deviceModule.name}
+              </TableCell>,
+            },
+            {
+              key: "device",
+              content: (data, i) => <TableCell key={i} className="px-4 py-3 text-gray-500 text-start text-theme-sm dark:text-gray-400">
+                {Vendor[data.device.vendor as number]}
               </TableCell>,
             }
           ]}

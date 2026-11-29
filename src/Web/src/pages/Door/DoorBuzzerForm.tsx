@@ -25,7 +25,7 @@ const DoorBuzzerForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>
 }) => {
   const isFinished = dto.buzzer?.slotNo == undefined ;
       const isReadOnly = type == FormType.INFO;
-      const isModuleSelected = dto.buzzer?.deviceModuleGuid  == "" || dto.buzzer?.deviceModuleGuid  == undefined;
+      const isModuleSelected = dto.buzzer?.deviceModule.guid  == "" || dto.buzzer?.deviceModule  == undefined;
 
   return (
     <div className="grid grid-cols-2 gap-5">
@@ -46,8 +46,12 @@ const DoorBuzzerForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>
                   offlineMode:OfflineMode.NoChange,
                   defaultPulse:1
                 },
-                deviceModuleGuid:e.target.value,
-                vendor:Vendor.aero
+                deviceModule:{
+                  guid:e.target.value,
+                  name:null,
+                  vendor:null
+                },
+                guid:null
               }
             }))
             handleChange(e)
@@ -55,7 +59,7 @@ const DoorBuzzerForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>
             
           }
           className="dark:bg-dark-900"
-          defaultValue={dto.buzzer?.deviceModuleGuid ?? ""}
+          defaultValue={dto.buzzer?.deviceModule.guid ?? ""}
         />
       </FormField>
       <FormField>

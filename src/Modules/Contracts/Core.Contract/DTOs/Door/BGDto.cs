@@ -5,7 +5,6 @@ namespace Core.Contract.DTOs.Door;
 public sealed record BGDto(
   short SlotNo,
   string Metadata,
-  Vendor Vendor,
-  Guid DeviceModuleGuid,
+  BaseDto DeviceModule,
   Guid? Guid = null
 );

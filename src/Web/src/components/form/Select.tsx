@@ -12,6 +12,7 @@ interface SelectProps {
   defaultValue?: string | number;
   icon?:React.ReactNode;
   disabled?:boolean;
+  disabledMessage?:string
 }
 
 const Select: React.FC<SelectProps> = ({
@@ -24,7 +25,8 @@ const Select: React.FC<SelectProps> = ({
   className = "",
   defaultValue = "",
   icon,
-  disabled=false
+  disabled=false,
+  disabledMessage="Disabled"
 }) => {
   // Manage the selected value
   //const [selectedValue, setSelectedValue] = useState<string | number>(defaultValue);
@@ -68,7 +70,7 @@ const Select: React.FC<SelectProps> = ({
           disabled
           className="text-gray-700 dark:bg-gray-900 dark:text-gray-400"
         >
-          {disabled ? "Disabled" : placeholder}
+          {disabled ? disabledMessage : placeholder}
         </option>
         {/* Map over options */}
         {options.map((option) => (

@@ -1,9 +1,8 @@
-import { Vendor } from "../../enum/Vendor";
+import { BaseDto } from "../BaseDto";
 import { AeroRelayMetadata } from "./AeroRelayMetadata";
 
 export interface RelayDto{
       slotNo:number;
       metadata:string | AeroRelayMetadata;
-      vendor:Vendor;
-      deviceModuleGuid:string;
+      deviceModule:BaseDto;
 }

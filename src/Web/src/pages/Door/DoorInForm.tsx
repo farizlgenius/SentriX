@@ -32,7 +32,7 @@ const DoorInForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>> = 
   const [readerType, setReaderType] = useState<ReaderType>(ReaderType.wiegand);
   const isFinished = dto.readers.find(x => x.readerDirection == ReaderDirection.In)?.slotNo == -1 || dto.readers.find(x => x.readerDirection == ReaderDirection.In)?.slotNo == undefined ;
   const isReadOnly = type == FormType.INFO;
-  const isModuleSelected = dto.readers.find(x => x.readerDirection == ReaderDirection.In)?.deviceModuleGuid  == "" || dto.readers.find(x => x.readerDirection == ReaderDirection.In)?.deviceModuleGuid  == undefined;
+  const isModuleSelected = dto.readers.find(x => x.readerDirection == ReaderDirection.In)?.deviceModule.guid  == "" || dto.readers.find(x => x.readerDirection == ReaderDirection.In)?.deviceModule  == undefined;
 
 
   // NEW: Automatically validate whenever name or deviceGuid changes
@@ -44,16 +44,16 @@ const DoorInForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>> = 
       const readerIn = dto.readers.find(x => x.readerDirection === ReaderDirection.In);
 
       // 2. Extract values safely, providing fallbacks if undefined
-      const moduleGuid = readerIn?.deviceModuleGuid || "";
+      const moduleGuid = readerIn?.deviceModule.guid || "";
       const slotNo = readerIn?.slotNo ?? -1;
       const address = (readerIn?.metadata as AeroReaderMetadata)?.address ?? -1;
       const baudrate = (readerIn?.metadata as AeroReaderMetadata)?.baudrate ?? -1;
 
-      if (dto.deviceGuid !== "") {
+      if (dto.device.guid !== "") {
         handleChange({
           target: {
             name: "deviceGuid",
-            value: dto.deviceGuid ?? ""
+            value: dto.device.guid ?? ""
           }
         } as React.ChangeEvent<HTMLInputElement>);
       }
@@ -90,7 +90,7 @@ const DoorInForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>> = 
         <Label htmlFor="readerIn.module">Module</Label>
         <Select
           isString={true}
-          disabled={isReadOnly}
+          disabled={isReadOnly || dto.device.guid == ""}
           name="readerIn.module"
           options={moduleOption}
           placeholder="Select Option"
@@ -111,7 +111,11 @@ const DoorInForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>> = 
                 },
                 vendor: Vendor.aero,
                 readerDirection: ReaderDirection.In,
-                deviceModuleGuid: e.target.value
+                deviceModule:{
+                  guid:e.target.value,
+                  name:moduleOption.find(x => x.value == e.target.value)?.label ?? "",
+                  vendor:null
+                } 
               }
               ]
             }))
@@ -121,7 +125,7 @@ const DoorInForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>> = 
           }
           className="dark:bg-dark-900"
           defaultValue={
-            dto.readers.find(x => x.readerDirection == ReaderDirection.In)?.deviceModuleGuid ?? ""
+            dto.readers.find(x => x.readerDirection == ReaderDirection.In)?.deviceModule.guid ?? ""
           }
         />
       </FormField>
@@ -189,10 +193,11 @@ const DoorInForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>> = 
           <FormField>
             <Label htmlFor="readerIn.address">Address</Label>
             <Select
-              disabled={isReadOnly || dto.readers.length == 0 || dto.readers.find(x => x.readerDirection == ReaderDirection.In) == undefined}
+              disabled={isReadOnly || dto.readers.length == 0 || dto.readers.find(x => x.readerDirection == ReaderDirection.In) == undefined || dto.readers.find(x => x.readerDirection == ReaderDirection.In)?.slotNo == -1}
               name="readerIn.address"
               options={readerAddress}
               placeholder="Select Option"
+              disabledMessage="Please select slot"
               onChange={(e) =>
                 setDto(prev => ({
                   ...prev,
@@ -215,8 +220,9 @@ const DoorInForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>> = 
           <FormField>
             <Label htmlFor="readerIn.baudrate">Baudrate</Label>
             <Select
-              disabled={isReadOnly || dto.readers.length == 0 || dto.readers.find(x => x.readerDirection == ReaderDirection.In) == undefined}
+              disabled={isReadOnly || dto.readers.length == 0 || dto.readers.find(x => x.readerDirection == ReaderDirection.In) == undefined || dto.readers.find(x => x.readerDirection == ReaderDirection.In)?.slotNo == -1}
               name="readerIn.baudrate"
+              disabledMessage="Please select slot"
               options={readerBaudrate}
               placeholder="Select Option"
               onChange={(e) =>

@@ -5,7 +5,6 @@ namespace Core.Infrastructure.Persistences.Entities;
 
 public sealed class Door : BaseEntity,IAuditableEntity
 {
-  public Vendor vendor { get; set; } = Vendor.aero;
   public DoorType type { get; set; } = DoorType.Single;
   public string metadata { get; set; } = string.Empty;
   public DoorExtendFeatureType extended_feature_type {get; set; } = DoorExtendFeatureType.NONE;
@@ -45,7 +44,6 @@ public sealed class Door : BaseEntity,IAuditableEntity
   public Door(Domain.Entities.Door d) : base(d.Guid,d.ExternalId,d.AltrExternalId)
   {
     name = d.Name;
-    vendor = d.Vendor;
     type = d.Type;
     device_id = d.DeviceId;
     metadata = d.Metadata;

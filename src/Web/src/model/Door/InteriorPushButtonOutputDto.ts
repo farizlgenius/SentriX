@@ -1,9 +1,8 @@
 import { InputMode } from "../../enum/InputMode";
-import { Vendor } from "../../enum/Vendor";
+import { BaseDto } from "../BaseDto";
 
 export interface InteriorPushButtonOutputDto{
       slotNo: number;
       mode: InputMode;
-      vendor: Vendor;
-      deviceModuleGuid: string;
+      deviceModule: BaseDto;
 }

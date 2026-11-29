@@ -5,10 +5,8 @@ namespace Core.Contract.DTOs.Door;
 public sealed record DoorDto(
   Guid Guid,
   string Name,
-  Vendor Vendor,
   DoorType Type,
-  Guid DeviceGuid,
-  string DeviceName,
+  BaseDto Device,
   string Metadata,
   List<ReaderDto> Readers,
   BuzzerDto? Buzzer,
@@ -20,8 +18,7 @@ public sealed record DoorDto(
   DoorExtendFeatureType ExtendFeatureType,
   InteriorPushButtonDto? InteriorPushButton,
   InteriorPushButtonOutputDto? InteriorPushButtonOutput,
-  Guid LocationGuid,
-  string LocationName,
+  BaseDto? Location,
   bool IsActive,
   bool IsDefault
 );

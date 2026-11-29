@@ -430,7 +430,7 @@ public sealed class DeviceService(
                   // Reader Configuation
                   foreach (var reader in d.Readers)
                   {
-                        var moduleId = await bus.QueryAsync(new DeviceModuleExternalIdByGuidQuery(reader.DeviceModuleGuid),ct);
+                        var moduleId = await bus.QueryAsync(new DeviceModuleExternalIdByGuidQuery(reader.DeviceModule.Guid ?? Guid.Empty),ct);
 
                         var meta = JsonHelper.Deserialize<ReaderMetadata>(reader.Metadata);
                         if (meta == null)
@@ -463,7 +463,7 @@ public sealed class DeviceService(
                   var relayModuleId = -1;
                   if (d.Relay != null)
                   {
-                        relayModuleId = await bus.QueryAsync(new DeviceModuleExternalIdByGuidQuery(d.Relay.DeviceModuleGuid),ct);
+                        relayModuleId = await bus.QueryAsync(new DeviceModuleExternalIdByGuidQuery(d.Relay.DeviceModule.Guid ?? Guid.Empty),ct);
 
                         var meta = JsonHelper.Deserialize<RelayMetadata>(d.Relay.Metadata);
                         if (meta == null)
@@ -488,7 +488,7 @@ public sealed class DeviceService(
                   var  followerRelayModuleId = -1;
                   if(d.FollowerRelay != null)
                   {
-                        followerRelayModuleId = await bus.QueryAsync(new DeviceModuleExternalIdByGuidQuery(d.FollowerRelay.DeviceModuleGuid),ct);
+                        followerRelayModuleId = await bus.QueryAsync(new DeviceModuleExternalIdByGuidQuery(d.FollowerRelay.DeviceModule.Guid ?? Guid.Empty),ct);
 
                         var meta = JsonHelper.Deserialize<FollowerRelayMetadata>(d.FollowerRelay.Metadata);
                         if (meta == null)
@@ -513,7 +513,7 @@ public sealed class DeviceService(
                   var sensorModuleId = -1;
                   if (d.Sensor != null)
                   {
-                        sensorModuleId = await bus.QueryAsync(new DeviceModuleExternalIdByGuidQuery(d.Sensor.DeviceModuleGuid),ct);
+                        sensorModuleId = await bus.QueryAsync(new DeviceModuleExternalIdByGuidQuery(d.Sensor.DeviceModule.Guid ?? Guid.Empty),ct);
 
                         var meta = JsonHelper.Deserialize<InputMetadata>(d.Sensor.Metadata);
                         if (meta == null)
@@ -541,10 +541,10 @@ public sealed class DeviceService(
                   {
                         if(i == 0)
                         {
-                              rex0ModuleId = await bus.QueryAsync(new DeviceModuleExternalIdByGuidQuery(rex.DeviceModuleGuid),ct);
+                              rex0ModuleId = await bus.QueryAsync(new DeviceModuleExternalIdByGuidQuery(rex.DeviceModule.Guid ?? Guid.Empty),ct);
                         }else if(i == 1)
                         {
-                              rex1ModuleId = await bus.QueryAsync(new DeviceModuleExternalIdByGuidQuery(rex.DeviceModuleGuid),ct);
+                              rex1ModuleId = await bus.QueryAsync(new DeviceModuleExternalIdByGuidQuery(rex.DeviceModule.Guid ?? Guid.Empty),ct);
                         }
                         
 
@@ -571,7 +571,7 @@ public sealed class DeviceService(
                   // Buzzer Configuration
                   if (d.Buzzer != null)
                   {
-                        var moduleId = await bus.QueryAsync(new DeviceModuleExternalIdByGuidQuery(d.Buzzer.DeviceModuleGuid),ct);
+                        var moduleId = await bus.QueryAsync(new DeviceModuleExternalIdByGuidQuery(d.Buzzer.DeviceModule.Guid ?? Guid.Empty),ct);
                         var outputId = await bus.QueryAsync(new OutputExternalIdByGuidQuery(d.Guid),ct);
 
                         var meta = JsonHelper.Deserialize<OutputMetadata>(d.Buzzer.Metadata);
@@ -607,7 +607,7 @@ public sealed class DeviceService(
                   // BG Configuration
                   if (d.Bg != null)
                   {
-                        var moduleId = await bus.QueryAsync(new DeviceModuleExternalIdByGuidQuery(d.Bg.DeviceModuleGuid),ct);
+                        var moduleId = await bus.QueryAsync(new DeviceModuleExternalIdByGuidQuery(d.Bg.DeviceModule.Guid ?? Guid.Empty),ct);
                         var inputId = await bus.QueryAsync(new InputExternalIdByGuidQuery(d.Guid),ct);
 
                         var meta = JsonHelper.Deserialize<BgMetadata>(d.Bg.Metadata);
@@ -648,7 +648,7 @@ public sealed class DeviceService(
                   short longPress = 0;
                   if (d.InteriorPushButton != null)
                   {
-                        interiorPushButtonModuleId = await bus.QueryAsync(new DeviceModuleExternalIdByGuidQuery(d.InteriorPushButton.DeviceModuleGuid), ct);
+                        interiorPushButtonModuleId = await bus.QueryAsync(new DeviceModuleExternalIdByGuidQuery(d.InteriorPushButton.DeviceModule.Guid ?? Guid.Empty), ct);
                         interiorPushButtonMetadata = JsonHelper.Deserialize<InteriorPushButtonMetadata>(d.InteriorPushButton.Metadata);
                         if (interiorPushButtonMetadata == null)
                               throw new Exception(MessageHelper.Common.DeserializeFailed("InteriorPushButtonMetadata"));
@@ -673,7 +673,7 @@ public sealed class DeviceService(
                   InteriorPushButtonOutputMetadata? interiorPushButtonOutputMetadata = null;
                   if (d.InteriorPushButtonOutput != null)
                   {
-                        interiorPushButtonOutputModuleId = await bus.QueryAsync(new DeviceModuleExternalIdByGuidQuery(d.InteriorPushButtonOutput.DeviceModuleGuid), ct);
+                        interiorPushButtonOutputModuleId = await bus.QueryAsync(new DeviceModuleExternalIdByGuidQuery(d.InteriorPushButtonOutput.DeviceModule.Guid ?? Guid.Empty), ct);
                         interiorPushButtonOutputMetadata = JsonHelper.Deserialize<InteriorPushButtonOutputMetadata>(d.InteriorPushButtonOutput.Metadata);
                         if (interiorPushButtonOutputMetadata == null)
                               throw new Exception(MessageHelper.Common.DeserializeFailed("InteriorPushButtonOutputMetadata"));
@@ -757,13 +757,13 @@ public sealed class DeviceService(
                         rexMeta1 = JsonHelper.Deserialize<RexMetadata>(d.Rexes.ElementAt(1).Metadata) ?? throw new Exception(MessageHelper.Common.DeserializeFailed("RexMetadata"));
                   }
 
-                  var readerGuid = d.Readers.Where(x => x.ReaderDirection == ReaderDirection.In).Select(x => x.DeviceModuleGuid).First();
+                  var readerGuid = d.Readers.Where(x => x.ReaderDirection == ReaderDirection.In).Select(x => x.DeviceModule.Guid ?? Guid.Empty).First();
                   var readerModuleId = (short)(d.Readers.Count == 0 ? -1 : await bus.QueryAsync(new DeviceModuleExternalIdByGuidQuery(readerGuid), ct));
                   var readerSlot = (short)(d.Readers.Count == 0 ? -1 : d.Readers.Where(x => x.ReaderDirection == ReaderDirection.In).Select(x => x.SlotNo).First());
 
                   
-                  var mask0Id = d.Rexes.Count == 0 ? 0 : d.Rexes.ElementAt(0).MaskGuid == null || d.Rexes.ElementAt(0).MaskGuid == Guid.Empty ? 0 : await bus.QueryAsync(new TimeExternalIdByGuidQuery(d.Rexes.ElementAt(0).MaskGuid ?? Guid.Empty),ct);
-                  var mask1Id = d.Rexes.Count <= 1 ? 0 : d.Rexes.ElementAt(1).MaskGuid == null || d.Rexes.ElementAt(1).MaskGuid == Guid.Empty ? 0 : await bus.QueryAsync(new TimeExternalIdByGuidQuery(d.Rexes.ElementAt(1).MaskGuid ?? Guid.Empty),ct);
+                  var mask0Id = d.Rexes.Count == 0 ? 0 : d.Rexes.ElementAt(0).TimeZone == null ? 0 : await bus.QueryAsync(new TimeExternalIdByGuidQuery(d.Rexes.ElementAt(0).TimeZone?.Guid ?? Guid.Empty),ct);
+                  var mask1Id = d.Rexes.Count <= 1 ? 0 : d.Rexes.ElementAt(1).TimeZone == null ? 0 : await bus.QueryAsync(new TimeExternalIdByGuidQuery(d.Rexes.ElementAt(1).TimeZone?.Guid ?? Guid.Empty),ct);
 
                   var doorRes = door.AccessControlReaderConfiguration(
                         mac,
@@ -817,7 +817,7 @@ public sealed class DeviceService(
 
                   if (d.Type == DoorType.Dual)
                   {
-                        readerGuid = d.Readers.Where(x => x.ReaderDirection == ReaderDirection.Out).Select(x => x.DeviceModuleGuid).First();
+                        readerGuid = d.Readers.Where(x => x.ReaderDirection == ReaderDirection.Out).Select(x => x.DeviceModule.Guid ?? Guid.Empty).First();
                         readerModuleId = (short)(d.Readers.Count == 0 ? -1 : await bus.QueryAsync(new DeviceModuleExternalIdByGuidQuery(readerGuid), ct));
                         readerSlot = (short)(d.Readers.Count == 0 ? -1 : d.Readers.Where(x => x.ReaderDirection == ReaderDirection.Out).Select(x => x.SlotNo).First());
                         

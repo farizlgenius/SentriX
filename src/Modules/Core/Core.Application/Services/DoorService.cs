@@ -45,31 +45,31 @@ public sealed class DoorService(
     Control o = null;
     Procedure p = null;
     Trigger t = null;
-            Domain.Entities.Monitor i = null;
+    Domain.Entities.Monitor i = null;
 
     // Actually it need to check that 
-    var dev = await device.GetCommandDetailAsync(dto.DeviceGuid, ct);
+    var dev = await device.GetCommandDetailAsync(dto.Device.Guid, ct);
 
     foreach (var reader in dto.Readers)
     {
-      if (!await module.IsAnyGuidAsync(reader.DeviceModuleGuid, ct))
-        throw new NotFoundException(EntityType.DEVICE_MODULE.ToString(), reader.DeviceModuleGuid.ToString());
+      if (!await module.IsAnyGuidAsync(reader.DeviceModule.Guid ?? Guid.Empty, ct))
+        throw new NotFoundException(EntityType.DEVICE_MODULE.ToString(), reader.DeviceModule.Guid.ToString() ?? "Unknown");
     }
 
-    var readerMapModuleId = await module.GetDeviceModuleIdsMapGuidsByGuidsAsync(dto.Readers.Select(x => x.DeviceModuleGuid), ct);
+    var readerMapModuleId = await module.GetDeviceModuleIdsMapGuidsByGuidsAsync(dto.Readers.Select(x => x.DeviceModule.Guid ?? Guid.Empty), ct);
 
     //var readerMapModuleId = await bus.QueryAsync(new DeviceModuleIdsMapGuidsByGuidsQuery(dto.Readers.Select(x => x.DeviceModuleGuid)));
 
-    var sensorMapModuleId = dto.Sensor == null ? 0 : await module.GetIdByGuidAsync(dto.Sensor.DeviceModuleGuid, ct);
+    var sensorMapModuleId = dto.Sensor == null ? 0 : await module.GetIdByGuidAsync(dto.Sensor.DeviceModule.Guid ?? Guid.Empty, ct);
 
-    var relayMapModuleId = dto.Relay == null ? 0 : await module.GetIdByGuidAsync(dto.Relay.DeviceModuleGuid, ct);
-    var buzzerMapModuleId = dto.Buzzer == null ? (-1,(short)-1) : await module.GetIdAndExternalIdByGuidAsync(dto.Buzzer.DeviceModuleGuid, ct);
-    var rexMapModuleId = await module.GetDeviceModuleIdsMapGuidsByGuidsAsync(dto.Rexes.Select(x => x.DeviceModuleGuid), ct);
-    var bgMapModuleId = dto.Bg == null ? (-1,(short)-1) : await module.GetIdAndExternalIdByGuidAsync(dto.Bg.DeviceModuleGuid, ct);
-    var interiorPushButtonModuleId = dto.InteriorPushButton == null ? (-1,(short)-1) : await module.GetIdAndExternalIdByGuidAsync(dto.InteriorPushButton.DeviceModuleGuid,ct);
-    var interiorPushButtonOutputModuleId = dto.InteriorPushButtonOutput == null ? (-1,(short)-1) : await module.GetIdAndExternalIdByGuidAsync(dto.InteriorPushButtonOutput.DeviceModuleGuid,ct);
+    var relayMapModuleId = dto.Relay == null ? 0 : await module.GetIdByGuidAsync(dto.Relay.DeviceModule.Guid ?? Guid.Empty, ct);
+    var buzzerMapModuleId = dto.Buzzer == null ? (-1,(short)-1) : await module.GetIdAndExternalIdByGuidAsync(dto.Buzzer.DeviceModule.Guid ?? Guid.Empty, ct);
+    var rexMapModuleId = await module.GetDeviceModuleIdsMapGuidsByGuidsAsync(dto.Rexes.Select(x => x.DeviceModule.Guid ?? Guid.Empty), ct);
+    var bgMapModuleId = dto.Bg == null ? (-1,(short)-1) : await module.GetIdAndExternalIdByGuidAsync(dto.Bg.DeviceModule.Guid ?? Guid.Empty, ct);
+    var interiorPushButtonModuleId = dto.InteriorPushButton == null ? (-1,(short)-1) : await module.GetIdAndExternalIdByGuidAsync(dto.InteriorPushButton.DeviceModule.Guid ?? Guid.Empty,ct);
+    var interiorPushButtonOutputModuleId = dto.InteriorPushButtonOutput == null ? (-1,(short)-1) : await module.GetIdAndExternalIdByGuidAsync(dto.InteriorPushButtonOutput.DeviceModule.Guid ?? Guid.Empty,ct);
 
-    if (await repo.IsAnyByNameAndLocationGuidAsync(dto.Name, dto.LocationGuid, ct))
+    if (await repo.IsAnyByNameAndLocationGuidAsync(dto.Name, dto.Location.Guid ?? Guid.Empty, ct))
       throw new DuplicateException(nameof(dto.Name), dto.Name);
 
     // Get Component ExternalId
@@ -99,7 +99,6 @@ public sealed class DoorService(
 
     var d = new Door(
       dto.Name,
-      dto.Vendor,
       dto.Type,
       dev.DeviceId,
       dto.Metadata,
@@ -107,44 +106,37 @@ public sealed class DoorService(
         x.SlotNo,
         x.Mode,
         x.Metadata,
-        x.Vendor,
         x.ReaderDirection,
-        readerMapModuleId[x.DeviceModuleGuid]
+        readerMapModuleId[x.DeviceModule.Guid ?? Guid.Empty]
       ))],
       dto.Sensor == null ? null : new Sensor(
         dto.Sensor.SlotNo,
         dto.Sensor.Metadata,
-        dto.Sensor.Vendor,
         sensorMapModuleId
         ),
         dto.Relay == null ? null : new Relay(
           dto.Relay.SlotNo,
           dto.Relay.Metadata,
-          dto.Relay.Vendor,
           relayMapModuleId
         ),
         dto.FollowerRelay == null ? null : new FollowerRelay(
           dto.FollowerRelay.SlotNo,
           string.Empty,
-          dto.FollowerRelay.Vendor,
           relayMapModuleId
         ),
         dto.Buzzer == null ? null : new Buzzer(
           dto.Buzzer.SlotNo,
           dto.Buzzer.Metadata,
-          dto.Buzzer.Vendor,
           buzzerMapModuleId.Item1,
           BuzzerExternalId
         ),
         [.. dto.Rexes.Select(x => new Rex(
         x.SlotNo,
         x.Metadata,
-        x.Vendor,
-        readerMapModuleId[x.DeviceModuleGuid]
+        readerMapModuleId[x.DeviceModule.Guid ?? Guid.Empty]
       ))],
         dto.Bg == null ? null : new BreakGlass(
           dto.Bg.SlotNo,
-          dto.Bg.Vendor,
           dto.Bg.Metadata,
           bgMapModuleId.Item1,
           BgExternalId
@@ -152,13 +144,11 @@ public sealed class DoorService(
         dto.ExtendFeatureType,
         dto.InteriorPushButton == null ? null : new InteriorPushButton(
           dto.InteriorPushButton.SlotNo,
-          dto.InteriorPushButton.Vendor,
           dto.InteriorPushButton.Metadata,
           interiorPushButtonModuleId.Item1
         ),
         dto.InteriorPushButtonOutput == null ? null : new InteriorPushButtonOutput(
           dto.InteriorPushButtonOutput.SlotNo,
-          dto.InteriorPushButtonOutput.Vendor,
           dto.InteriorPushButtonOutput.Metadata,
           interiorPushButtonOutputModuleId.Item1
         ),
@@ -200,7 +190,7 @@ public sealed class DoorService(
 
     foreach (var x in dto.Readers)
     {
-      var externalId = await module.GetExternalIdByGuidAsync(x.DeviceModuleGuid, ct);
+      var externalId = await module.GetExternalIdByGuidAsync(x.DeviceModule.Guid ?? Guid.Empty, ct);
 
       readers.Add((
           (short)x.SlotNo,
@@ -215,8 +205,8 @@ public sealed class DoorService(
 
     foreach (var x in dto.Rexes)
     {
-      var externalId = await module.GetExternalIdByGuidAsync(x.DeviceModuleGuid, ct);
-      var tzExternalId = x.MaskGuid == null ? (short)0 : await time.GetExternalIdByGuidAsync(x.MaskGuid ?? Guid.Empty, ct);
+      var externalId = await module.GetExternalIdByGuidAsync(x.DeviceModule.Guid ?? Guid.Empty, ct);
+      var tzExternalId = x.TimeZone == null ? (short)0 : await time.GetExternalIdByGuidAsync(x.TimeZone.Guid ?? Guid.Empty, ct);
 
       rexes.Add((
           (short)x.SlotNo,
@@ -230,7 +220,7 @@ public sealed class DoorService(
     {
       var procId = await proc.GetFreeExternalIdByDeviceMacAsync(dev.DeviceMac,100,[],ct);
 
-      await adapter.GetAdapter(d.Vendor).Output.CreateControlPointAsync(
+      await adapter.GetAdapter(dev.Vendor).Output.CreateControlPointAsync(
         dev.DeviceMac,
         dev.DeviceIp,
         dev.DeviceExternalId,
@@ -271,7 +261,7 @@ public sealed class DoorService(
 
     if(d.BG != null)
     {
-      await adapter.GetAdapter(d.Vendor).Input.MonitorPointAsync(
+      await adapter.GetAdapter(dev.Vendor).Input.MonitorPointAsync(
         dev.DeviceMac,
         dev.DeviceIp,
         dev.DeviceExternalId,
@@ -284,7 +274,7 @@ public sealed class DoorService(
     }
 
   
-    await adapter.GetAdapter(d.Vendor).Door.AddDoorsAsync(
+    await adapter.GetAdapter(dev.Vendor).Door.AddDoorsAsync(
       dev.DeviceMac,
       dev.DeviceIp,
       d.Type,
@@ -297,7 +287,7 @@ public sealed class DoorService(
       (
         (short)d.Buzzer.SlotNo,
         d.Buzzer.Metadata,
-        await module.GetExternalIdByGuidAsync(dto.Buzzer.DeviceModuleGuid, ct),
+        await module.GetExternalIdByGuidAsync(dto.Buzzer.DeviceModule.Guid ?? Guid.Empty, ct),
         BuzzerExternalId
       ),
       rexes,
@@ -306,7 +296,7 @@ public sealed class DoorService(
       (
         (short)d.BG.SlotNo,
         d.BG.Metadata,
-        await module.GetExternalIdByGuidAsync(dto.Bg.DeviceModuleGuid, ct),
+        await module.GetExternalIdByGuidAsync(dto.Bg.DeviceModule.Guid ?? Guid.Empty, ct),
         BgExternalId
       ),
       d.Sensor == null || dto.Sensor == null ?
@@ -314,31 +304,31 @@ public sealed class DoorService(
       (
         (short)d.Sensor.SlotNo,
         d.Sensor.Metadata,
-        await module.GetExternalIdByGuidAsync(dto.Sensor.DeviceModuleGuid, ct)
+        await module.GetExternalIdByGuidAsync(dto.Sensor.DeviceModule.Guid ?? Guid.Empty, ct)
       ),
       d.Relay == null || dto.Relay == null ?
       null :
       (
         (short)d.Relay.SlotNo,
         d.Relay.Metadata,
-        await module.GetExternalIdByGuidAsync(dto.Relay.DeviceModuleGuid, ct)
+        await module.GetExternalIdByGuidAsync(dto.Relay.DeviceModule.Guid ?? Guid.Empty, ct)
       ),
       d.FollowerRelay == null || dto.FollowerRelay == null ? 
       null : (
         d.FollowerRelay.SlotNo,
         d.FollowerRelay.Metadata,
-        await module.GetExternalIdByGuidAsync(dto.FollowerRelay.DeviceModuleGuid, ct)
+        await module.GetExternalIdByGuidAsync(dto.FollowerRelay.DeviceModule.Guid ?? Guid.Empty, ct)
       ),
       d.InteriorPushButton == null || dto.InteriorPushButton == null ? 
       null : (
         d.InteriorPushButton.SlotNo,
-        await module.GetExternalIdByGuidAsync(dto.InteriorPushButton.DeviceModuleGuid, ct),
+        await module.GetExternalIdByGuidAsync(dto.InteriorPushButton.DeviceModule.Guid ?? Guid.Empty, ct),
         d.InteriorPushButton.Metadata
       ),
       d.InteriorPushButtonOutput == null || dto.InteriorPushButtonOutput == null ? 
       null : (
         d.InteriorPushButtonOutput.SlotNo,
-        await module.GetExternalIdByGuidAsync(dto.InteriorPushButtonOutput.DeviceModuleGuid, ct),
+        await module.GetExternalIdByGuidAsync(dto.InteriorPushButtonOutput.DeviceModule.Guid ?? Guid.Empty, ct),
         d.InteriorPushButtonOutput.Metadata
       ),
       (short)d.ExtendFeatureType,
@@ -468,26 +458,20 @@ public sealed class DoorService(
 
       public async Task<bool> GetStatusAsync(Guid guid, CancellationToken ct = default)
   {
-    var door = await repo.GetAsync(guid, ct);
+
 
     var dev = await repo.GetCommandDetailAsync(guid,ct);
 
-    await adapter.GetAdapter(door.Vendor).Door.StatusAsync(
-      dev.DeviceMac,
-      dev.DeviceIp,
-      dev.DeviceExternalId,
-      dev.ComponentExternalId ?? -1
-      );
+    await adapter.GetAdapter(dev.Vendor).Door.StatusAsync(dev.DeviceMac, dev.DeviceIp, dev.DeviceExternalId, dev.ComponentExternalId ?? -1, ct);
 
     return true;
   }
 
   public async Task<bool> UnlockAsync(Guid guid, CancellationToken ct = default)
   {
-    var door = await repo.GetAsync(guid, ct);
     var dev = await repo.GetCommandDetailAsync(guid,ct);
 
-    await adapter.GetAdapter(door.Vendor).Door.UnlockAsync(
+    await adapter.GetAdapter(dev.Vendor).Door.UnlockAsync(
       dev.DeviceMac,
       dev.DeviceIp,
       dev.DeviceExternalId,
@@ -511,20 +495,20 @@ public sealed class DoorService(
 
     foreach (var reader in dto.Readers)
     {
-      if (!await repo.IsAnyGuidAsync(reader.DeviceModuleGuid, ct))
-        throw new NotFoundException(EntityType.DEVICE_MODULE.ToString(), reader.DeviceModuleGuid.ToString());
+      if (!await repo.IsAnyGuidAsync(reader.DeviceModule.Guid ?? Guid.Empty, ct))
+        throw new NotFoundException(EntityType.DEVICE_MODULE.ToString(), reader.DeviceModule.Guid.ToString() ?? "Unknown");
     }
 
-    var readerMapModuleId = await module.GetDeviceModuleIdsMapGuidsByGuidsAsync(dto.Readers.Select(x => x.DeviceModuleGuid), ct);
+    var readerMapModuleId = await module.GetDeviceModuleIdsMapGuidsByGuidsAsync(dto.Readers.Select(x => x.DeviceModule.Guid ?? Guid.Empty), ct);
 
-    var sensorMapModuleId = dto.Sensor == null ? 0 : await module.GetIdByGuidAsync(dto.Sensor.DeviceModuleGuid,ct);
+    var sensorMapModuleId = dto.Sensor == null ? 0 : await module.GetIdByGuidAsync(dto.Sensor.DeviceModule.Guid ?? Guid.Empty,ct);
 
-    var relayMapModuleId = dto.Relay == null ? 0 : await module.GetIdByGuidAsync(dto.Relay.DeviceModuleGuid,ct);
-    var buzzerMapModuleId = dto.Buzzer == null ? 0 : await module.GetIdByGuidAsync(dto.Buzzer.DeviceModuleGuid,ct);
-    var rexMapModuleId = await module.GetDeviceModuleIdsMapGuidsByGuidsAsync(dto.Rexes.Select(x => x.DeviceModuleGuid), ct);
-    var bgMapModuleId = dto.Bg == null ? 0 : await module.GetIdByGuidAsync(dto.Bg.DeviceModuleGuid,ct);
-    var interiorPushButtonModuleId = dto.InteriorPushButton == null ? (-1,(short)-1) : await module.GetIdAndExternalIdByGuidAsync(dto.InteriorPushButton.DeviceModuleGuid,ct);
-    var interiorPushButtonOutputModuleId = dto.InteriorPushButtonOutput == null ? (-1,(short)-1) : await module.GetIdAndExternalIdByGuidAsync(dto.InteriorPushButtonOutput.DeviceModuleGuid,ct);
+    var relayMapModuleId = dto.Relay == null ? 0 : await module.GetIdByGuidAsync(dto.Relay.DeviceModule.Guid ?? Guid.Empty,ct);
+    var buzzerMapModuleId = dto.Buzzer == null ? 0 : await module.GetIdByGuidAsync(dto.Buzzer.DeviceModule.Guid ?? Guid.Empty,ct);
+    var rexMapModuleId = await module.GetDeviceModuleIdsMapGuidsByGuidsAsync(dto.Rexes.Select(x => x.DeviceModule.Guid ?? Guid.Empty), ct);
+    var bgMapModuleId = dto.Bg == null ? 0 : await module.GetIdByGuidAsync(dto.Bg.DeviceModule.Guid ?? Guid.Empty,ct);
+    var interiorPushButtonModuleId = dto.InteriorPushButton == null ? (-1,(short)-1) : await module.GetIdAndExternalIdByGuidAsync(dto.InteriorPushButton.DeviceModule.Guid ?? Guid.Empty,ct);
+    var interiorPushButtonOutputModuleId = dto.InteriorPushButtonOutput == null ? (-1,(short)-1) : await module.GetIdAndExternalIdByGuidAsync(dto.InteriorPushButtonOutput.DeviceModule.Guid ?? Guid.Empty,ct);
 
     
     short BuzzerExternalId = 0;
@@ -542,7 +526,6 @@ public sealed class DoorService(
 
     var d = new Door(
       dto.Name,
-      dto.Vendor,
       dto.Type,
       dev.DeviceId,
       dto.Metadata,
@@ -550,44 +533,37 @@ public sealed class DoorService(
         x.SlotNo,
         x.Mode,
         x.Metadata,
-        x.Vendor,
         x.ReaderDirection,
-        readerMapModuleId[x.DeviceModuleGuid]
+        readerMapModuleId[x.DeviceModule.Guid ?? Guid.Empty]
       )).ToList(),
       dto.Sensor == null ? null : new Sensor(
         dto.Sensor.SlotNo,
         dto.Sensor.Metadata,
-        dto.Sensor.Vendor,
         sensorMapModuleId
         ),
         dto.Relay == null ? null : new Relay(
           dto.Relay.SlotNo,
           dto.Relay.Metadata,
-          dto.Relay.Vendor,
           relayMapModuleId
         ),
         dto.Relay == null ? null : new FollowerRelay(
           dto.Relay.SlotNo,
           dto.Relay.Metadata,
-          dto.Relay.Vendor,
           relayMapModuleId
         ),
         dto.Buzzer == null ? null : new Buzzer(
           dto.Buzzer.SlotNo,
           dto.Buzzer.Metadata,
-          dto.Buzzer.Vendor,
           buzzerMapModuleId,
           BuzzerExternalId
         ),
        dto.Rexes.Select(x => new Rex(
         x.SlotNo,
         x.Metadata,
-        x.Vendor,
-        readerMapModuleId[x.DeviceModuleGuid]
+        readerMapModuleId[x.DeviceModule.Guid ?? Guid.Empty]
       )).ToList(),
          dto.Bg == null ? null : new BreakGlass(
           dto.Bg.SlotNo,
-          dto.Bg.Vendor,
           dto.Bg.Metadata,
           bgMapModuleId,
           BgExternalId
@@ -595,13 +571,11 @@ public sealed class DoorService(
          dto.ExtendFeatureType,
         dto.InteriorPushButton == null ? null : new InteriorPushButton(
           dto.InteriorPushButton.SlotNo,
-          dto.InteriorPushButton.Vendor,
           dto.InteriorPushButton.Metadata,
           interiorPushButtonModuleId.Item1
         ),
         dto.InteriorPushButtonOutput == null ? null : new InteriorPushButtonOutput(
           dto.InteriorPushButtonOutput.SlotNo,
-          dto.InteriorPushButtonOutput.Vendor,
           dto.InteriorPushButtonOutput.Metadata,
           interiorPushButtonOutputModuleId.Item1
         ),

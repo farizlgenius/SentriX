@@ -20,16 +20,22 @@ public static class TurnstileProjections
             x.slot_no,
             x.mode,
             x.metadata,
-            x.vendor,
             x.reader_direction,
-            x.device_module.guid
+            new BaseDto(
+              x.device_module.guid,
+              x.device_module.name,
+              x.device_module.device.vendor
+            )
             )).ToList(),
             l.sensor == null ? null :
             new SensorDto(
               l.sensor.slot_no,
               l.sensor.metadata,
-              l.sensor.vendor,
-              l.sensor.device_module.guid
+              new BaseDto(
+                l.sensor.device_module.guid,
+                l.sensor.device_module.name,
+                l.sensor.device_module.device.vendor
+              )
             ),
             x.location.guid,
             x.is_active,

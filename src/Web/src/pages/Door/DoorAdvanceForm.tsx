@@ -39,10 +39,10 @@ const DoorAdvanceForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
       useEffect(() => {
             if (setIsNext) {
                   // .trim() ensures spaces aren't counted as valid input
-                  const isValid = dto.name.trim() !== "" && dto.deviceGuid.trim() !== "";
+                  const isValid = dto.name.trim() !== "" && dto.device.guid?.trim() !== "";
                   setIsNext(isValid);
             }
-      }, [dto.name, dto.deviceGuid, setIsNext]);
+      }, [dto.name, dto.device.guid, setIsNext]);
 
 
       return (
@@ -226,14 +226,22 @@ const DoorAdvanceForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
                                           extendFeatureType: Number(e.target.value),
                                           interiorPushButton: Number(e.target.value) == DoorExtendFeatureType.NONE ? null : {
                                                 slotNo: 0,
-                                                deviceModuleGuid: "",
+                                                deviceModule: {
+                                                      guid:"",
+                                                      name:null,
+                                                      vendor:null
+                                                },
                                                 mode: InputMode.NO,
                                                 vendor: Vendor.aero,
                                                 longPress: 0
                                           },
                                           interiorPushOutputButton: Number(e.target.value) == DoorExtendFeatureType.NONE ? null : {
                                                 slotNo: 0,
-                                                deviceModuleGuid: "",
+                                                deviceModule: {
+                                                      guid:"",
+                                                      name:null,
+                                                      vendor:null
+                                                },
                                                 mode: InputMode.NO,
                                                 vendor: Vendor.aero,
                                           },
@@ -434,7 +442,7 @@ const DoorAdvanceForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
                                                       }
                                                       }
                                                       className="dark:bg-dark-900"
-                                                      defaultValue={dto.interiorPushButton?.deviceModuleGuid ?? ""}
+                                                      defaultValue={dto.interiorPushButton?.deviceModule.guid ?? ""}
                                                 />
                                           </FormField>
                                           <FormField>
@@ -456,7 +464,7 @@ const DoorAdvanceForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
                                                       }
                                                       }
                                                       className="dark:bg-dark-900"
-                                                      defaultValue={dto.interiorPushOutputButton?.deviceModuleGuid ?? ""}
+                                                      defaultValue={dto.interiorPushOutputButton?.deviceModule.guid ?? ""}
                                                 />
                                           </FormField>
                                           <FormField>
@@ -489,7 +497,7 @@ const DoorAdvanceForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
                                                       }
                                                       }
                                                       className="dark:bg-dark-900"
-                                                      defaultValue={dto.interiorPushOutputButton?.deviceModuleGuid ?? ""}
+                                                      defaultValue={dto.interiorPushOutputButton?.deviceModule.guid ?? ""}
                                                 />
                                           </FormField>
                                           <FormField>
@@ -511,7 +519,7 @@ const DoorAdvanceForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
                                                       }
                                                       }
                                                       className="dark:bg-dark-900"
-                                                      defaultValue={dto.interiorPushOutputButton?.deviceModuleGuid ?? ""}
+                                                      defaultValue={dto.interiorPushOutputButton?.deviceModule.guid ?? ""}
                                                 />
                                           </FormField>
                                     </>

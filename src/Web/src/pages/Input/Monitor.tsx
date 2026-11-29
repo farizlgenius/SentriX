@@ -26,17 +26,22 @@ import { SignalRTopic } from "../../constants/signalr-constant";
 import { StatusHelper } from "../../helper/StatusHelper";
 import { ChangeOfStateEncode } from "../../enum/ChangeOfStateEncode";
 import { HttpStatusCode } from "axios";
+import { Vendor } from "../../enum/Vendor";
+import { InputMode } from "../../enum/InputMode";
+import { InputLogFunction } from "../../enum/InputLogFunction";
+import { InputLatchingMode } from "../../enum/InputLatchingMode";
 
 // Define Global Variable
 export const MP_TABLE_HEADER: string[] = [
   "Name",
   "Module",
+  "Vendor",
   "Slot",
   "Status",
   "Action",
 ];
 export const MP_KEY: string[] = [
-  "name", "deviceModule", "slotNo"
+  "name", "deviceModule", "device", "slotNo"
 ];
 
 const Monitor = () => {
@@ -68,7 +73,7 @@ const Monitor = () => {
   const handleEdit = (data: MonitorDto) => {
     setFormType(FormType.UPDATE);
     setMonitorPointDto(data);
-    
+
     setForm(true);
   };
 
@@ -123,7 +128,7 @@ const Monitor = () => {
         break;
       case "create":
         setConfirmCreate(() => async () => {
-          if(typeof monitorPointDto.metadata != 'string'){
+          if (typeof monitorPointDto.metadata != 'string') {
             monitorPointDto.metadata = JSON.stringify(monitorPointDto.metadata);
           }
           const res = await send.post(
@@ -146,10 +151,10 @@ const Monitor = () => {
         break;
       case "update":
         setConfirmUpdate(() => async () => {
-          if(typeof monitorPointDto.metadata != 'string'){
+          if (typeof monitorPointDto.metadata != 'string') {
             monitorPointDto.metadata = JSON.stringify(monitorPointDto.metadata);
           }
-          
+
           const res = await send.put(
             MonitorPointEndpoint.UPDATE,
             monitorPointDto,
@@ -250,20 +255,11 @@ const Monitor = () => {
     );
     console.log(res);
     if (res.status == HttpStatusCode.Ok) {
-      res.data.data.items.forEach((a: MonitorDto) => {
-        setMonitorPointsDto(prev => (
-          prev.some(x => x.guid == a.guid) ?
-            [...prev]
-            :
-            [
-
-              ...prev,
-              {
-                ...a,
-                metadata: JSON.parse(a.metadata as string)
-              }
-            ]))
-      })
+      var extract = res.data.data.items.map((a: MonitorDto) => ({
+        ...a,
+        metadata: JSON.parse(a.metadata as string)
+      }))
+      setMonitorPointsDto(extract);
       setPagination(res.data.data);
 
       // Batch set state
@@ -511,6 +507,12 @@ const Monitor = () => {
               key: "deviceModule",
               content: (data, i) => <TableCell key={i} className="px-4 py-3 text-gray-500 text-start text-theme-sm dark:text-gray-400">
                 {data.deviceModule.name}
+              </TableCell>,
+            },
+            {
+              key: "device",
+              content: (data, i) => <TableCell key={i} className="px-4 py-3 text-gray-500 text-start text-theme-sm dark:text-gray-400">
+                {Vendor[data.device.vendor as number]}
               </TableCell>,
             }
           ]}

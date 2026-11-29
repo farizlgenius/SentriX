@@ -35,10 +35,10 @@ const DoorGeneralForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
   useEffect(() => {
     if (setIsNext) {
       // .trim() ensures spaces aren't counted as valid input
-      const isValid = dto.name.trim() !== "" && dto.deviceGuid.trim() !== "";
+      const isValid = dto.name.trim() !== "" && dto.device.guid?.trim() !== "";
       setIsNext(isValid);
     }
-  }, [dto.name, dto.deviceGuid, setIsNext]);
+  }, [dto.name, dto.device.guid, setIsNext]);
 
   
   return (
@@ -63,7 +63,7 @@ const DoorGeneralForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
           value={dto.name}
         />
       </FormField>
-      <FormField>
+      {/* <FormField>
         <Label>Vendor</Label>
         <Select
           disabled={isReadOnly}
@@ -76,7 +76,7 @@ const DoorGeneralForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
             {
               label: "Amico",
               value: Vendor.amico,
-            },
+            }
           ]}
           onChange={(e) => {
             setDto(prev => ({
@@ -89,7 +89,7 @@ const DoorGeneralForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
           }
           defaultValue={dto.vendor}
         />
-      </FormField>
+      </FormField> */}
       <FormField>
         <Label>Type</Label>
         <Select
@@ -103,7 +103,7 @@ const DoorGeneralForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
             {
               label: "Single",
               value: DoorType.Single,
-            },
+            }
           ]}
           onChange={(e) => {
              setDto(prev => ({
@@ -123,19 +123,24 @@ const DoorGeneralForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
         <Label>Device</Label>
         <Select
           isString={true}
-          disabled={isReadOnly}
-          name={"deviceGuid"}
+          disabled={isReadOnly || dto.name == ""}
+          name={"device"}
+          disabledMessage={"Please fill name"}
           options={deviceOption}
           onChange={(e) => {
             setDto(prev => ({
               ...prev,
-              deviceGuid: e.target.value
+              device:{
+                guid:e.target.value,
+                name:deviceOption.find(x => x.value == e.target.value)?.label ?? "",
+                vendor:Number(deviceOption.find(x => x.value == e.target.value)?.description)
+              }
             }))
             handleChange(e)
          
           }
           }
-          defaultValue={dto.deviceGuid}
+          defaultValue={dto.device.guid ?? ""}
         />
       </FormField>
     </div>

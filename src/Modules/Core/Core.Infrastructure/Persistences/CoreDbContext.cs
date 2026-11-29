@@ -234,7 +234,6 @@ public sealed class CoreDbContext(DbContextOptions<CoreDbContext> options) : DbC
             // Door Enums
             modelBuilder.Entity<Door>(b =>
             {
-                  b.Property(d => d.vendor).HasConversion<string>();
                   b.Property(d => d.type).HasConversion<string>();
                   b.Property(d => d.extended_feature_type).HasConversion<string>();
             });
@@ -244,41 +243,8 @@ public sealed class CoreDbContext(DbContextOptions<CoreDbContext> options) : DbC
             {
                   b.Property(x => x.reader_direction).HasConversion<string>();
                   b.Property(x => x.mode).HasConversion<string>();
-                  b.Property(x => x.vendor).HasConversion<string>();
             });
 
-            // Rex Enums
-            modelBuilder.Entity<Rex>(b =>
-            {
-                  b.Property(x => x.vendor).HasConversion<string>();
-
-            });
-
-            // Relay Enums
-            modelBuilder.Entity<Relay>(b =>
-            {
-                  b.Property(x => x.vendor).HasConversion<string>();
-
-            });
-
-            // Relay Enums
-            modelBuilder.Entity<FollowerRelay>(b =>
-            {
-                  b.Property(x => x.vendor).HasConversion<string>();
-
-            });
-
-            // Sensor Enums
-            modelBuilder.Entity<Sensor>(b =>
-            {
-                  b.Property(x => x.vendor).HasConversion<string>();
-
-            });
-
-            modelBuilder.Entity<BreakGlass>(b =>
-           {
-                 b.Property(x => x.vendor).HasConversion<string>();
-           });
 
             // Sensor Enums
 

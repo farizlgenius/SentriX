@@ -62,6 +62,7 @@ import { StatusHelper } from "../../helper/StatusHelper";
 import { ChangeOfStateEncode } from "../../enum/ChangeOfStateEncode";
 import { DoorExtendFeatureType } from "../../enum/DoorExtendFeatureType";
 import { AeroSlotType, useAeroComponentLayout } from "../../context/AeroComponentLayoutContext";
+import { BaseDto } from "../../model/BaseDto";
 
 // ACR Page
 const DOOR_TABLE_HEADER: string[] = [
@@ -116,18 +117,23 @@ const Door = () => {
     sensor: null,
     relay: null,
     bg: null,
-    locationGuid: locationGuid,
-    locationName: "",
     isActive: false,
     isDefault: false,
-    vendor: Vendor.aero,
     type: DoorType.Single,
-    deviceGuid: "",
-    deviceName: "",
     followerRelay: null,
     extendFeatureType: DoorExtendFeatureType.NONE,
     interiorPushButton: null,
-    interiorPushOutputButton: null
+    interiorPushOutputButton: null,
+    device: {
+      guid:"",
+      name:null,
+      vendor:Vendor.aero
+    },
+    location: {
+      guid:"",
+      name:null,
+      vendor:null
+    }
   };
   const [dto, setDto] = useState<DoorDto>(defaultDoorDto);
   const [refresh, setRefresh] = useState(false);
@@ -212,7 +218,7 @@ const Door = () => {
             dto.bg.metadata = typeof dto.bg.metadata === 'string' ? dto.bg.metadata : JSON.stringify(dto.bg.metadata)
           }
           dto.metadata = typeof dto.metadata === 'string' ? dto.metadata : JSON.stringify(dto.metadata)
-          dto.locationGuid = locationGuid;
+          dto.location.guid = locationGuid;
           const res = await send.post(DoorEndpoint.CREATE, dto);
           if (Helper.handleToastByResCode(res, DoorToast.CREATE, toggleToast)) {
             setForm(false);
@@ -377,7 +383,7 @@ const Door = () => {
     var option = res.data.data.map((a: DeviceDto) => ({
       value: a.guid,
       label: a.name,
-      description: a.mac,
+      description: a.vendor,
       isTaken: false
     }))
 
@@ -630,7 +636,7 @@ const Door = () => {
       description: "General door information",
     },
 
-    ...(dto.vendor === Vendor.aero) ?
+    ...(dto.device.vendor === Vendor.aero) ?
       [
         {
           label: "DoorIn",
@@ -697,7 +703,7 @@ const Door = () => {
       ] : [],
 
 
-    ...(dto.vendor === Vendor.amico
+    ...(dto.device.vendor === Vendor.amico
       ? [
         /* Add your Amico-specific form object here */
       ]
@@ -876,10 +882,10 @@ const Door = () => {
 
 
   const hasAssignedSlot = (
-    component: { deviceModuleGuid: string; slotNo: number } | null | undefined,
+    component: { deviceModule: BaseDto; slotNo: number } | null | undefined,
   ) =>
     component != null &&
-    Boolean(component.deviceModuleGuid.trim()) &&
+    Boolean(component.deviceModule.guid?.trim()) &&
     Number.isFinite(component.slotNo) &&
     component.slotNo >= 0;
 
@@ -909,19 +915,35 @@ const Door = () => {
     General: false,
     Advance: false
   };
+  // const requiredSetup = [
+  //   {
+  //     label: "General information",
+  //     configured: Boolean(dto.name.trim() && dto.deviceGuid.trim()),
+  //   },
+  //   { label: "Reader in", configured: configured.DoorIn },
+  //   {
+  //     label: dto.type === DoorType.Dual ? "Reader out" : "REX",
+  //     configured: dto.type === DoorType.Dual ? configured.DoorOut: configured.Rex,
+  //   },
+  //   // { label: "Relay", configured: configured.Relay },
+  //   // { label: "Sensor", configured: configured.Sensor },
+  // ];
+
   const requiredSetup = [
-    {
-      label: "General information",
-      configured: Boolean(dto.name.trim() && dto.deviceGuid.trim()),
-    },
-    { label: "Reader in", configured: configured.DoorIn },
-    {
-      label: dto.type === DoorType.Dual ? "Reader out" : "REX",
-      configured: dto.type === DoorType.Dual ? configured.DoorOut: configured.Rex,
-    },
-    { label: "Relay", configured: configured.Relay },
-    { label: "Sensor", configured: configured.Sensor },
-  ];
+  {
+    label: "General information",
+    configured: Boolean(dto.name.trim() && dto.device.guid?.trim()),
+  },
+  {
+    label: "Reader in",
+    configured: configured.DoorIn,
+  },
+  // ...(dto.type === DoorType.Dual
+  //   ? [{ label: "Reader out", configured: configured.DoorOut }]
+  //   : []),
+  // { label: "Relay", configured: configured.Relay },
+  // { label: "Sensor", configured: configured.Sensor },
+];
   const missingRequirements = requiredSetup
     .filter((requirement) => !requirement.configured)
     .map((requirement) => requirement.label);
@@ -1303,7 +1325,7 @@ const Door = () => {
                             :
                             prev.bg
                         }))
-                        setInputOption(Helper.updateOptionIsTaken(readerOption,e,dto.bg?.slotNo))
+                        setInputOption(Helper.updateOptionIsTaken(inputOption,e,dto.bg?.slotNo))
                         setComponentLayout(false);
                         break;
                       case "Sensor":
@@ -1318,7 +1340,7 @@ const Door = () => {
                             :
                             prev.sensor
                         }))
-                        setInputOption(Helper.updateOptionIsTaken(readerOption,e,dto.sensor?.slotNo))
+                        setInputOption(Helper.updateOptionIsTaken(inputOption,e,dto.sensor?.slotNo))
                         setComponentLayout(false);
                         break;
                       case "Rex":
@@ -1334,7 +1356,7 @@ const Door = () => {
                             d
                             )
                           }))
-                        setInputOption(Helper.updateOptionIsTaken(readerOption,e,dto.rexes[0]?.slotNo))
+                        setInputOption(Helper.updateOptionIsTaken(inputOption,e,dto.rexes[0]?.slotNo))
                         setComponentLayout(false);
                         break;
                       default:
@@ -1354,7 +1376,7 @@ const Door = () => {
                             :
                             prev.buzzer
                         }))
-                        setOutputOption(Helper.updateOptionIsTaken(readerOption,e,dto.buzzer?.slotNo))
+                        setOutputOption(Helper.updateOptionIsTaken(outputOption,e,dto.buzzer?.slotNo))
                         setComponentLayout(false);
                         break;
                       case "Relay":
@@ -1367,7 +1389,7 @@ const Door = () => {
                             } :
                             prev.relay
                         }))
-                        setOutputOption(Helper.updateOptionIsTaken(readerOption,e,dto.relay?.slotNo))
+                        setOutputOption(Helper.updateOptionIsTaken(outputOption,e,dto.relay?.slotNo))
                         setComponentLayout(false);
                         break;
                       default:

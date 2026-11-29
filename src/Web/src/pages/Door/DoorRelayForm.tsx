@@ -28,16 +28,16 @@ handleClick,
   handleChange,
   setIsNext
 }) => {
-  const isFinished = dto.relay?.slotNo == undefined ;
-        const isReadOnly = type == FormType.INFO;
-        const isModuleSelected = dto.relay?.deviceModuleGuid  == "" || dto.relay?.deviceModuleGuid  == undefined;
+  const isFinished = dto.relay?.slotNo == undefined || dto.relay?.slotNo == -1;
+  const isReadOnly = type == FormType.INFO;
+  const isModuleSelected = dto.relay?.deviceModule.guid  == "" || dto.relay?.deviceModule  == undefined;
 
   // NEW: Automatically validate whenever name or deviceGuid changes
   useEffect(() => {
     if (setIsNext) {
 
       // 2. Extract values safely, providing fallbacks if undefined
-      const moduleGuid = dto.relay?.deviceModuleGuid || "";
+      const moduleGuid = dto.relay?.deviceModule.guid || "";
       const slotNo = dto.relay?.slotNo ?? -1;
 
       if (moduleGuid !== "") {
@@ -68,6 +68,7 @@ handleClick,
           isString={true}
           disabled={type == FormType.INFO}
           name="relay.module"
+          placeholder="Not set"
           options={moduleOption}
           onChange={(e) => {
             console.log(e.target.value)
@@ -77,7 +78,11 @@ handleClick,
               relay: {
                 slotNo: -1,
                 vendor: Vendor.aero,
-                deviceModuleGuid: e.target.value,
+                deviceModule:{
+                      guid:e.target.value,
+                      name:moduleOption.find(x => x.value == e.target.value)?.label ?? "",
+                      vendor:null
+                    },
                 metadata: {
                   strikeMin: 1,
                   strikeMax: 5,
@@ -92,7 +97,7 @@ handleClick,
 
           }
           className="dark:bg-dark-900"
-          defaultValue={dto.relay?.deviceModuleGuid ?? ""}
+          defaultValue={dto.relay?.deviceModule.guid ?? ""}
         />
       </FormField>
       <FormField>
@@ -122,7 +127,7 @@ handleClick,
       <FormField>
         <Label htmlFor="relay.minStrk">Minimum Strike Time</Label>
         <Input
-          disabled={isReadOnly}
+          disabled={isReadOnly || dto.relay == null || dto.relay?.slotNo == -1}
           defaultValue={1}
           value={(dto.relay?.metadata as AeroRelayMetadata)?.strikeMin ?? 1}
           name="relay.minStrk"
@@ -148,7 +153,7 @@ handleClick,
       <FormField>
         <Label htmlFor="relay.maxStrk">Maximum Strike Active Time</Label>
         <Input
-          disabled={isReadOnly}
+          disabled={isReadOnly || dto.relay == null || dto.relay?.slotNo == -1}
           defaultValue={5}
           value={(dto.relay?.metadata as AeroRelayMetadata)?.strikeMax ?? 5}
           name="relay.maxStrk"
@@ -174,7 +179,8 @@ handleClick,
       <FormField>
         <Label htmlFor="relay.relayMode">Drive Mode</Label>
         <Select
-          disabled={isReadOnly}
+          disabled={isReadOnly || dto.relay == null || dto.relay?.slotNo == -1}
+          disabledMessage="Please select slot"
           name="strkMode"
           options={[
             {
@@ -210,7 +216,8 @@ handleClick,
       <FormField>
         <Label htmlFor="relay.relayMode">Offline Mode</Label>
         <Select
-          disabled={isReadOnly}
+          disabled={isReadOnly || dto.relay == null || dto.relay?.slotNo == -1}
+          disabledMessage="Please select slot"
           name="strkMode"
           options={[
             {
@@ -250,7 +257,8 @@ handleClick,
       <FormField>
         <Label htmlFor="relay.relayMode">Strike Mode</Label>
         <Select
-          disabled={isReadOnly}
+          disabled={isReadOnly || dto.relay == null || dto.relay?.slotNo == -1}
+          disabledMessage="Please select slot"
           name="strkMode"
           options={[
             {
@@ -293,7 +301,9 @@ handleClick,
       </FormField>
       <FormField>
         <Label>Strike Time (ADA)</Label>
-        <Input disabled={isReadOnly} type="number" min="0" defaultValue={0} value={(dto.relay?.metadata as AeroRelayMetadata)?.strikeADA ?? 0} 
+        <Input  
+        disabled={isReadOnly || dto.relay == null || dto.relay?.slotNo == -1}
+        type="number" min="0" defaultValue={0} value={(dto.relay?.metadata as AeroRelayMetadata)?.strikeADA ?? 0} 
         onChange={(e) => {
             setDto((prev) => ({
               ...prev,

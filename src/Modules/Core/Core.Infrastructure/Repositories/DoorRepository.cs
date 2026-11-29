@@ -18,7 +18,6 @@ public sealed class DoorRepository(CoreDbContext context) : BaseRepository<Persi
   (en, dom) =>
   {
     en.name = dom.Name;
-    en.vendor = dom.Vendor;
     en.type = dom.Type;
     en.metadata = dom.Metadata;
     en.sensor = dom.Sensor == null ? null : new Persistences.Entities.Sensor(dom.Sensor);
@@ -71,7 +70,7 @@ public sealed class DoorRepository(CoreDbContext context) : BaseRepository<Persi
       {
            return await Context.Doors
             .AsNoTracking()
-            .Where(x => x.external_id == externalId && x.device.mac == mac && x.vendor == vendor)
+            .Where(x => x.external_id == externalId && x.device.mac == mac && x.device.vendor == vendor)
             .Select(x => x.name)
             .FirstOrDefaultAsync(ct) ?? string.Empty;
       }

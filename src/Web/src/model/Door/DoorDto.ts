@@ -1,6 +1,7 @@
 import { DoorExtendFeatureType } from "../../enum/DoorExtendFeatureType";
 import { DoorType } from "../../enum/DoorType";
 import { Vendor } from "../../enum/Vendor";
+import { BaseDto } from "../BaseDto";
 import { AeroDoorMetadata } from "./AeroDoorMetadata";
 import { BgDto } from "./BgDto";
 import { BuzzerDto } from "./BuzzerDto";
@@ -14,10 +15,8 @@ import { SensorDto } from "./SensorDto";
 export interface DoorDto {
   guid: string;
   name: string;
-  vendor: Vendor;
   type: DoorType;
-  deviceGuid:string;
-  deviceName:string;
+  device:BaseDto;
   metadata: string | AeroDoorMetadata;
   readers: ReaderDto[];
   buzzer: BuzzerDto | null;
@@ -29,8 +28,7 @@ export interface DoorDto {
   extendFeatureType:DoorExtendFeatureType;
   interiorPushButton:InteriorPushButtonDto | null;
   interiorPushOutputButton:InteriorPushButtonOutputDto | null;
-  locationGuid: string;
-  locationName: string;
+  location:BaseDto;
   isActive: boolean;
   isDefault: boolean;
 }

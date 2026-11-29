@@ -1,9 +1,9 @@
-import { Vendor } from "../../enum/Vendor";
+import { BaseDto } from "../BaseDto";
 import { AeroBuzzerMetadata } from "./AeroBuzzerMetadata";
 
 export interface BuzzerDto {
+  guid:string | null;
   slotNo: number;
   metadata: string | AeroBuzzerMetadata;
-  vendor: Vendor;
-  deviceModuleGuid:string;
+  deviceModule:BaseDto;
 }

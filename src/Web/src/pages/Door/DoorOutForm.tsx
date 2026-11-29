@@ -33,7 +33,7 @@ const DoorOutForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>> =
   );
     const isFinished = dto.readers.find(x => x.readerDirection == ReaderDirection.Out)?.slotNo == -1 || dto.readers.find(x => x.readerDirection == ReaderDirection.Out)?.slotNo == undefined ;
   const isReadOnly = type == FormType.INFO;
-  const isModuleSelected = dto.readers.find(x => x.readerDirection == ReaderDirection.Out)?.deviceModuleGuid  == "" || dto.readers.find(x => x.readerDirection == ReaderDirection.Out)?.deviceModuleGuid  == undefined;
+  const isModuleSelected = dto.readers.find(x => x.readerDirection == ReaderDirection.Out)?.deviceModule.guid == "" || dto.readers.find(x => x.readerDirection == ReaderDirection.Out)?.deviceModule.guid  == undefined;
 
   // NEW: Automatically validate whenever name or deviceGuid changes
   useEffect(() => {
@@ -44,7 +44,7 @@ const DoorOutForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>> =
       const readerOut = dto.readers.find(x => x.readerDirection === ReaderDirection.Out);
 
       // 2. Extract values safely, providing fallbacks if undefined
-      const moduleGuid = readerOut?.deviceModuleGuid || "";
+      const moduleGuid = readerOut?.deviceModule.guid || "";
       const slotNo = readerOut?.slotNo ?? -1;
 
       if (moduleGuid !== "") {
@@ -76,7 +76,7 @@ const DoorOutForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>> =
           disabled={type == FormType.INFO}
           name="readerOut.module"
           options={moduleOption}
-          placeholder="Select Option"
+          placeholder="Not set"
           onChange={(e) => 
           {
             handleChange(e)
@@ -96,7 +96,11 @@ const DoorOutForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>> =
                 },
                 vendor: Vendor.aero,
                 readerDirection: ReaderDirection.Out,
-                deviceModuleGuid: e.target.value
+                deviceModule:{
+                  guid:e.target.value,
+                  name:moduleOption.find(x => x.value == e.target.value)?.label ?? "",
+                  vendor:null
+                }
               }
               ]
             }))
@@ -104,7 +108,7 @@ const DoorOutForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>> =
           }
           className="dark:bg-dark-900"
           defaultValue={
-            dto.readers.find(x => x.readerDirection == ReaderDirection.Out)?.deviceModuleGuid ?? ""
+            dto.readers.find(x => x.readerDirection == ReaderDirection.Out)?.deviceModule.guid ?? ""
           }
         />
       </FormField>

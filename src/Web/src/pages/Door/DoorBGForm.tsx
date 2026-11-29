@@ -27,7 +27,7 @@ const DoorBGForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>> = 
 }) => {
   const isFinished = dto.bg?.slotNo == undefined;
   const isReadOnly = type == FormType.INFO;
-  const isModuleSelected = dto.bg?.deviceModuleGuid == "" || dto.bg?.deviceModuleGuid == undefined;
+  const isModuleSelected = dto.bg?.deviceModule.guid == "" || dto.bg?.deviceModule == undefined;
 
   return (
     <div className="grid grid-cols-2 gap-5">
@@ -45,7 +45,12 @@ const DoorBGForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>> = 
                 slotNo: -1,
                 mode: InputMode.NC,
                 vendor: Vendor.aero,
-                deviceModuleGuid: e.target.value,
+                deviceModule: {
+                  guid:e.target.value,
+                  name:null,
+                  vendor:null
+                },
+                guid:null,
                 metadata: {
                   debounce: 4,
                   latchingMode: InputLatchingMode.NORMAL,
@@ -61,7 +66,7 @@ const DoorBGForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>> = 
           }
           }
           className="dark:bg-dark-900"
-          defaultValue={dto.bg?.deviceModuleGuid ?? ""}
+          defaultValue={dto.bg?.deviceModule.guid ?? ""}
         />
       </FormField>
       <FormField>
@@ -120,7 +125,10 @@ const DoorBGForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>> = 
               bg: prev.bg != null ?
                 {
                   ...prev.bg,
-                  mode: Number(e.target.value)
+                  metadata: {
+                    ...(prev.bg.metadata as AeroBgMetadata),
+                    mode:Number(e.target.value)
+                  }
                 }
                 :
                 prev.bg
@@ -128,7 +136,7 @@ const DoorBGForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>> = 
           }
           className="dark:bg-dark-900"
           defaultValue={
-            dto.bg?.mode ?? InputMode.NC
+            (dto.bg?.metadata as AeroBgMetadata).mode ?? InputMode.NC
           }
         />
       </FormField>

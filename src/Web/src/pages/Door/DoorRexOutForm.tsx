@@ -46,7 +46,7 @@ const DoorRexOutForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>
       const rex = dto.rexes;
 
       // 2. Extract values safely, providing fallbacks if undefined
-      const moduleGuid = rex[0]?.deviceModuleGuid || "";
+      const moduleGuid = rex[0]?.deviceModule.guid || "";
       const slotNo = rex[0]?.slotNo ?? -1;
 
       if (moduleGuid !== "") {
@@ -96,7 +96,16 @@ const DoorRexOutForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>
                       mode: InputMode.NC
                     },
                     vendor: Vendor.aero,
-                    deviceModuleGuid: e.target.value
+                    deviceModule:{
+                      guid:e.target.value,
+                      name:moduleOption.find(x => x.value == e.target.value)?.label ?? "",
+                      vendor:null
+                    },
+                    timeZone:{
+                      guid:"",
+                      name:null,
+                      vendor:null
+                    }
                   }
                 ]
               }))
@@ -106,7 +115,7 @@ const DoorRexOutForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>
             }
             className="dark:bg-dark-900"
             defaultValue={
-              dto.rexes[0]?.deviceModuleGuid ?? ""
+              dto.rexes[0]?.deviceModule.guid ?? ""
             }
           />
         </FormField>
@@ -262,7 +271,7 @@ const DoorRexOutForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>
           <Label htmlFor="rex.module">Module *</Label>
           <Select
             isString={true}
-            disabled={isReadOnly && dto.rexes[0]?.deviceModuleGuid !== ""}
+            disabled={isReadOnly && dto.rexes[0]?.deviceModule.guid !== ""}
             name="rex.module"
             options={moduleOption}
             onChange={(e) => {
@@ -280,7 +289,16 @@ const DoorRexOutForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>
                       mode: InputMode.NC
                     },
                     vendor: Vendor.aero,
-                    deviceModuleGuid: e.target.value
+                    deviceModule:{
+                      guid:e.target.value,
+                      name:moduleOption.find(x => x.value == e.target.value)?.label ?? "",
+                      vendor:null
+                    },
+                    timeZone:{
+                      guid:"",
+                      name:null,
+                      vendor:null
+                    }
                   }]
               }))
               handleChange(e)
@@ -289,7 +307,7 @@ const DoorRexOutForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>
             }
             className="dark:bg-dark-900"
             defaultValue={
-              dto.rexes[1]?.deviceModuleGuid ?? ""
+              dto.rexes[1]?.deviceModule.guid ?? ""
             }
           />
         </FormField>

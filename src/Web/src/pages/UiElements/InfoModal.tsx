@@ -30,7 +30,7 @@ const UpdateModal:React.FC<PropsWithChildren<InfoModalProp>> = ({handleClick,mes
 
                         <div className="flex items-center justify-center w-full gap-5 mt-7">
                             <button name='info-ok' onClick={handleClick} type="button" className="flex justify-center w-full px-4 py-3 text-sm font-medium text-white rounded-lg bg-error-500 shadow-theme-xs hover:bg-error-600 sm:w-auto">
-                                Ok
+                                Close
                             </button>
                         </div>
                     </div>

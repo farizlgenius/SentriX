@@ -73,11 +73,11 @@ public sealed class AreaService(
 
                   var doorDto = await door.GetAsync(dor.DoorGuid, ct);
 
-                  var readerModuleId = await module.GetExternalIdMapGuidByGuidRangeAsync(doorDto.Readers.Select(x => x.DeviceModuleGuid), ct);
+                  var readerModuleId = await module.GetExternalIdMapGuidByGuidRangeAsync(doorDto.Readers.Select(x => x.DeviceModule.Guid ?? Guid.Empty), ct);
 
-                  var rexesModuleId = await module.GetExternalIdMapGuidByGuidRangeAsync(doorDto.Rexes.Select(x => x.DeviceModuleGuid), ct);
+                  var rexesModuleId = await module.GetExternalIdMapGuidByGuidRangeAsync(doorDto.Rexes.Select(x => x.DeviceModule.Guid ?? Guid.Empty), ct);
 
-                  var timeExternalId = await time.GetExternalIdMapGuidByGuidRangeAsync(doorDto.Rexes.Select(x => x.MaskGuid ?? Guid.Empty), ct);
+                  var timeExternalId = await time.GetExternalIdMapGuidByGuidRangeAsync(doorDto.Rexes.Select(x => x.TimeZone?.Guid ?? Guid.Empty), ct);
 
                   await adapter.GetAdapter(de.Vendor).Door.AddDoorsAsync(
                         de.DeviceMac,
@@ -86,15 +86,15 @@ public sealed class AreaService(
                         de.DeviceExternalId,
                         [de.ComponentExternalId ?? -1, de.AltrComponentExternalId ?? -1],
                         doorDto.Metadata,
-                        [.. doorDto.Readers.Select(x => ((short)x.SlotNo, x.Mode, x.ReaderDirection, x.Metadata, readerModuleId[x.DeviceModuleGuid]))],
-                        doorDto.Buzzer == null ? null : ((short)doorDto.Buzzer.SlotNo, doorDto.Buzzer.Metadata, await module.GetExternalIdByGuidAsync(doorDto.Buzzer.DeviceModuleGuid, ct), await output.GetExternalIdByGuidAsync(doorDto.Buzzer.Guid ?? Guid.Empty, ct)),
-                        [.. doorDto.Rexes.Select(x => ((short)x.SlotNo, x.Metadata, rexesModuleId[x.DeviceModuleGuid], x.MaskGuid == Guid.Empty || x.MaskGuid == null ? (short)0 : timeExternalId[x.MaskGuid ?? Guid.Empty]))],
-                        doorDto.Bg == null ? null : ((short)doorDto.Bg.SlotNo, doorDto.Bg.Metadata, await module.GetExternalIdByGuidAsync(doorDto.Bg.DeviceModuleGuid, ct), await input.GetExternalIdByGuidAsync(doorDto.Bg.Guid ?? Guid.Empty, ct)),
-                        doorDto.Sensor == null ? null : ((short)doorDto.Sensor.SlotNo, doorDto.Sensor.Metadata, await module.GetExternalIdByGuidAsync(doorDto.Sensor.DeviceModuleGuid, ct)),
-                        doorDto.Relay == null ? null : ((short)doorDto.Relay.SlotNo, doorDto.Relay.Metadata, await module.GetExternalIdByGuidAsync(doorDto.Relay.DeviceModuleGuid, ct)),
-                        doorDto.FollowerRelay == null ? null : ((short)doorDto.FollowerRelay.SlotNo, doorDto.FollowerRelay.Metadata, await module.GetExternalIdByGuidAsync(doorDto.FollowerRelay.DeviceModuleGuid, ct)),
-                        doorDto.InteriorPushButton == null ? null : (doorDto.InteriorPushButton.SlotNo,await module.GetExternalIdByGuidAsync(doorDto.InteriorPushButton.DeviceModuleGuid, ct),doorDto.InteriorPushButton.Metadata),
-                        doorDto.InteriorPushButtonOutput == null ? null : (doorDto.InteriorPushButtonOutput.SlotNo,await module.GetExternalIdByGuidAsync(doorDto.InteriorPushButtonOutput.DeviceModuleGuid, ct),doorDto.InteriorPushButtonOutput.Metadata),
+                        [.. doorDto.Readers.Select(x => ((short)x.SlotNo, x.Mode, x.ReaderDirection, x.Metadata, readerModuleId[x.DeviceModule.Guid ?? Guid.Empty]))],
+                        doorDto.Buzzer == null ? null : ((short)doorDto.Buzzer.SlotNo, doorDto.Buzzer.Metadata, await module.GetExternalIdByGuidAsync(doorDto.Buzzer.DeviceModule.Guid ?? Guid.Empty, ct), await output.GetExternalIdByGuidAsync(doorDto.Buzzer.Guid ?? Guid.Empty, ct)),
+                        [.. doorDto.Rexes.Select(x => ((short)x.SlotNo, x.Metadata, rexesModuleId[x.DeviceModule.Guid ?? Guid.Empty], x.TimeZone?.Guid == Guid.Empty || x.TimeZone?.Guid == null ? (short)0 : timeExternalId[x.TimeZone?.Guid ?? Guid.Empty]))],
+                        doorDto.Bg == null ? null : ((short)doorDto.Bg.SlotNo, doorDto.Bg.Metadata, await module.GetExternalIdByGuidAsync(doorDto.Bg.DeviceModule.Guid ?? Guid.Empty, ct), await input.GetExternalIdByGuidAsync(doorDto.Bg.Guid ?? Guid.Empty, ct)),
+                        doorDto.Sensor == null ? null : ((short)doorDto.Sensor.SlotNo, doorDto.Sensor.Metadata, await module.GetExternalIdByGuidAsync(doorDto.Sensor.DeviceModule.Guid ?? Guid.Empty, ct)),
+                        doorDto.Relay == null ? null : ((short)doorDto.Relay.SlotNo, doorDto.Relay.Metadata, await module.GetExternalIdByGuidAsync(doorDto.Relay.DeviceModule.Guid ?? Guid.Empty, ct)),
+                        doorDto.FollowerRelay == null ? null : ((short)doorDto.FollowerRelay.SlotNo, doorDto.FollowerRelay.Metadata, await module.GetExternalIdByGuidAsync(doorDto.FollowerRelay.DeviceModule.Guid ?? Guid.Empty, ct)),
+                        doorDto.InteriorPushButton == null ? null : (doorDto.InteriorPushButton.SlotNo,await module.GetExternalIdByGuidAsync(doorDto.InteriorPushButton.DeviceModule.Guid ?? Guid.Empty, ct),doorDto.InteriorPushButton.Metadata),
+                        doorDto.InteriorPushButtonOutput == null ? null : (doorDto.InteriorPushButtonOutput.SlotNo,await module.GetExternalIdByGuidAsync(doorDto.InteriorPushButtonOutput.DeviceModule.Guid ?? Guid.Empty, ct),doorDto.InteriorPushButtonOutput.Metadata),
                         (short)doorDto.ExtendFeatureType,
                         areaFromExternalId[dor.AreaFromGuid],
                         areaId,
@@ -236,11 +236,11 @@ public sealed class AreaService(
 
                   var doorDto = await door.GetAsync(dor.DoorGuid, ct);
 
-                  var readerModuleId = await module.GetExternalIdMapGuidByGuidRangeAsync(doorDto.Readers.Select(x => x.DeviceModuleGuid), ct);
+                  var readerModuleId = await module.GetExternalIdMapGuidByGuidRangeAsync(doorDto.Readers.Select(x => x.DeviceModule.Guid ?? Guid.Empty), ct);
 
-                  var rexesModuleId = await module.GetExternalIdMapGuidByGuidRangeAsync(doorDto.Rexes.Select(x => x.DeviceModuleGuid), ct);
+                  var rexesModuleId = await module.GetExternalIdMapGuidByGuidRangeAsync(doorDto.Rexes.Select(x => x.DeviceModule.Guid ?? Guid.Empty), ct);
 
-                  var timeExternalId = await time.GetExternalIdMapGuidByGuidRangeAsync(doorDto.Rexes.Select(x => x.MaskGuid ?? Guid.Empty), ct);
+                  var timeExternalId = await time.GetExternalIdMapGuidByGuidRangeAsync(doorDto.Rexes.Select(x => x.TimeZone?.Guid ?? Guid.Empty), ct);
 
                   await adapter.GetAdapter(de.Vendor).Door.AddDoorsAsync(
                         de.DeviceMac,
@@ -249,15 +249,15 @@ public sealed class AreaService(
                         de.DeviceExternalId,
                         [de.ComponentExternalId ?? -1, de.AltrComponentExternalId ?? -1],
                         doorDto.Metadata,
-                        [.. doorDto.Readers.Select(x => ((short)x.SlotNo, x.Mode, x.ReaderDirection, x.Metadata, readerModuleId[x.DeviceModuleGuid]))],
-                        doorDto.Buzzer == null ? null : ((short)doorDto.Buzzer.SlotNo, doorDto.Buzzer.Metadata, await module.GetExternalIdByGuidAsync(doorDto.Buzzer.DeviceModuleGuid, ct), await output.GetExternalIdByGuidAsync(doorDto.Buzzer.Guid ?? Guid.Empty, ct)),
-                        [.. doorDto.Rexes.Select(x => ((short)x.SlotNo, x.Metadata, rexesModuleId[x.DeviceModuleGuid], timeExternalId[x.MaskGuid ?? Guid.Empty]))],
-                        doorDto.Bg == null ? null : ((short)doorDto.Bg.SlotNo, doorDto.Bg.Metadata, await module.GetExternalIdByGuidAsync(doorDto.Bg.DeviceModuleGuid, ct), await input.GetExternalIdByGuidAsync(doorDto.Bg.Guid ?? Guid.Empty, ct)),
-                        doorDto.Sensor == null ? null : ((short)doorDto.Sensor.SlotNo, doorDto.Sensor.Metadata, await module.GetExternalIdByGuidAsync(doorDto.Sensor.DeviceModuleGuid, ct)),
-                        doorDto.Relay == null ? null : ((short)doorDto.Relay.SlotNo, doorDto.Relay.Metadata, await module.GetExternalIdByGuidAsync(doorDto.Relay.DeviceModuleGuid, ct)),
-                        doorDto.FollowerRelay == null ? null : ((short)doorDto.FollowerRelay.SlotNo, doorDto.FollowerRelay.Metadata, await module.GetExternalIdByGuidAsync(doorDto.FollowerRelay.DeviceModuleGuid, ct)),
-                        doorDto.InteriorPushButton == null ? null : (doorDto.InteriorPushButton.SlotNo,await module.GetExternalIdByGuidAsync(doorDto.InteriorPushButton.DeviceModuleGuid, ct),doorDto.InteriorPushButton.Metadata),
-                        doorDto.InteriorPushButtonOutput == null ? null : (doorDto.InteriorPushButtonOutput.SlotNo,await module.GetExternalIdByGuidAsync(doorDto.InteriorPushButtonOutput.DeviceModuleGuid, ct),doorDto.InteriorPushButtonOutput.Metadata),
+                        [.. doorDto.Readers.Select(x => ((short)x.SlotNo, x.Mode, x.ReaderDirection, x.Metadata, readerModuleId[x.DeviceModule.Guid ?? Guid.Empty]))],
+                        doorDto.Buzzer == null ? null : ((short)doorDto.Buzzer.SlotNo, doorDto.Buzzer.Metadata, await module.GetExternalIdByGuidAsync(doorDto.Buzzer.DeviceModule.Guid ?? Guid.Empty, ct), await output.GetExternalIdByGuidAsync(doorDto.Buzzer.Guid ?? Guid.Empty, ct)),
+                        [.. doorDto.Rexes.Select(x => ((short)x.SlotNo, x.Metadata, rexesModuleId[x.DeviceModule.Guid ?? Guid.Empty], timeExternalId[x.TimeZone?.Guid ?? Guid.Empty]))],
+                        doorDto.Bg == null ? null : ((short)doorDto.Bg.SlotNo, doorDto.Bg.Metadata, await module.GetExternalIdByGuidAsync(doorDto.Bg.DeviceModule.Guid ?? Guid.Empty, ct), await input.GetExternalIdByGuidAsync(doorDto.Bg.Guid ?? Guid.Empty, ct)),
+                        doorDto.Sensor == null ? null : ((short)doorDto.Sensor.SlotNo, doorDto.Sensor.Metadata, await module.GetExternalIdByGuidAsync(doorDto.Sensor.DeviceModule.Guid ?? Guid.Empty, ct)),
+                        doorDto.Relay == null ? null : ((short)doorDto.Relay.SlotNo, doorDto.Relay.Metadata, await module.GetExternalIdByGuidAsync(doorDto.Relay.DeviceModule.Guid ?? Guid.Empty, ct)),
+                        doorDto.FollowerRelay == null ? null : ((short)doorDto.FollowerRelay.SlotNo, doorDto.FollowerRelay.Metadata, await module.GetExternalIdByGuidAsync(doorDto.FollowerRelay.DeviceModule.Guid ?? Guid.Empty, ct)),
+                        doorDto.InteriorPushButton == null ? null : (doorDto.InteriorPushButton.SlotNo,await module.GetExternalIdByGuidAsync(doorDto.InteriorPushButton.DeviceModule.Guid ?? Guid.Empty, ct),doorDto.InteriorPushButton.Metadata),
+                        doorDto.InteriorPushButtonOutput == null ? null : (doorDto.InteriorPushButtonOutput.SlotNo,await module.GetExternalIdByGuidAsync(doorDto.InteriorPushButtonOutput.DeviceModule.Guid ?? Guid.Empty, ct),doorDto.InteriorPushButtonOutput.Metadata),
                         (short)doorDto.ExtendFeatureType,
                         areaFrom[dor.AreaFromGuid],
                         de.ComponentExternalId ?? -1,

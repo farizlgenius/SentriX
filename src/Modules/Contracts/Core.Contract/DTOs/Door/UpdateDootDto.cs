@@ -5,19 +5,18 @@ namespace Core.Contract.DTOs.Door;
 public sealed record UpdateDoorDto(
   Guid Guid,
   string Name,
-  Vendor Vendor,
   DoorType Type,
-  Guid DeviceGuid,
+  BaseDto Device,
   string Metadata,
   List<ReaderDto> Readers,
   BuzzerDto? Buzzer,
- List<RexDto> Rexes,
+  List<RexDto> Rexes,
+  SensorDto? Sensor,
+  RelayDto? Relay,
+  RelayDto? FollowerRelay,
   BGDto? Bg,
   DoorExtendFeatureType ExtendFeatureType,
   InteriorPushButtonDto? InteriorPushButton,
   InteriorPushButtonOutputDto? InteriorPushButtonOutput,
-  SensorDto Sensor,
-  RelayDto Relay,
-  RelayDto? FollowerRelay,
-  Guid LocationGuid
+  BaseDto Location
 );

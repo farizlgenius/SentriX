@@ -29,7 +29,7 @@ const DoorMonitorForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
 
   const isFinished = dto.sensor?.slotNo == undefined ;
       const isReadOnly = type == FormType.INFO;
-      const isModuleSelected = dto.sensor?.deviceModuleGuid  == "" || dto.sensor?.deviceModuleGuid  == undefined;
+      const isModuleSelected = dto.sensor?.deviceModule.guid  == "" || dto.sensor?.deviceModule  == undefined;
 
    useEffect(() => {
       if (setIsNext) {
@@ -38,7 +38,7 @@ const DoorMonitorForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
         const sensor = dto.sensor;
   
         // 2. Extract values safely, providing fallbacks if undefined
-        const moduleGuid = sensor?.deviceModuleGuid || "";
+        const moduleGuid = sensor?.deviceModule.guid || "";
         const slotNo = sensor?.slotNo ?? -1;
 
         if(moduleGuid !== ""){
@@ -76,7 +76,11 @@ const DoorMonitorForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
               sensor:{
                 slotNo:-1,
                 vendor:Vendor.aero,
-                deviceModuleGuid:e.target.value,
+                deviceModule: {
+                  guid:e.target.value,
+                  name:null,
+                  vendor:null
+                },
                 metadata:{
                   mode:InputMode.NC,
                   debounce:4,
@@ -90,7 +94,7 @@ const DoorMonitorForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
           }
           }
           className="dark:bg-dark-900"
-          defaultValue={dto.sensor?.deviceModuleGuid ?? ""}
+          defaultValue={dto.sensor?.deviceModule.guid ?? ""}
         />
       </FormField>
       <FormField>

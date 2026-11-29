@@ -4,8 +4,7 @@ namespace Core.Contract.DTOs.Door;
 
 public sealed record InteriorPushButtonOutputDto(
   short SlotNo,
-  Vendor Vendor,
-  Guid DeviceModuleGuid,
+  BaseDto DeviceModule,
   string Metadata,
   Guid? Guid = null
 );

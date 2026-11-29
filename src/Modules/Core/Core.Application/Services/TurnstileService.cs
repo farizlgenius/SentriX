@@ -19,7 +19,7 @@ public sealed class TurnstileService(
 {
   public async Task<Guid> CreateAsync(CreateTurnstileDto dto, CancellationToken ct = default)
   {
-    var locationId = await bus.QueryAsync(new LocationIdByGuidQuery(dto.LocationGuid));
+    var locationId = await bus.QueryAsync(new LocationIdByGuidQuery(dto.LocationGuid), ct);
 
     if (await repo.IsAnyByNameAndLocationGuidAsync(dto.Name, dto.LocationGuid,ct))
       throw new DuplicateException(nameof(dto.Name), dto.Name);
@@ -27,21 +27,21 @@ public sealed class TurnstileService(
     //var readerDeviceModuleIdMap = await bus.QueryAsync(new DeviceModuleIdsMapGuidsByGuidsQuery(dto.Lanes.SelectMany(x => x.Readers.Select(r => r.DeviceModuleGuid))));
     //var sensorDeviceModuleIdMap = await bus.QueryAsync(new DeviceModuleIdsMapGuidsByGuidsQuery(dto.Lanes.Where(x => x.Sensor != null).Select(x => x.Sensor.DeviceModuleGuid)));
 
-    foreach (var guid in dto.Lanes.SelectMany(x => x.Readers.Select(r => r.DeviceModuleGuid)))
+    foreach (var guid in dto.Lanes.SelectMany(x => x.Readers.Select(r => r.DeviceModule.Guid ?? Guid.Empty)))
     {
       if (!await repo.IsAnyGuidAsync(guid, ct))
         throw new NotFoundException(EntityType.DEVICE_MODULE.ToString(), guid.ToString());
     }
 
-    var readerDeviceModuleIdMap = await deviceModule.GetDeviceModuleIdsMapGuidsByGuidsAsync(dto.Lanes.SelectMany(x => x.Readers.Select(r => r.DeviceModuleGuid)), ct);
+    var readerDeviceModuleIdMap = await deviceModule.GetDeviceModuleIdsMapGuidsByGuidsAsync(dto.Lanes.SelectMany(x => x.Readers.Select(r => r.DeviceModule.Guid ?? Guid.Empty)), ct);
 
-    foreach (var guid in dto.Lanes.Where(x => x.Sensor != null).Select(x => x.Sensor.DeviceModuleGuid))
+    foreach (var guid in dto.Lanes.Where(x => x.Sensor != null).Select(x => x.Sensor.DeviceModule.Guid ?? Guid.Empty))
     {
       if (!await repo.IsAnyGuidAsync(guid, ct))
         throw new NotFoundException(EntityType.DEVICE_MODULE.ToString(), guid.ToString());
     }
 
-    var sensorDeviceModuleIdMap = await deviceModule.GetDeviceModuleIdsMapGuidsByGuidsAsync(dto.Lanes.Where(x => x.Sensor != null).Select(x => x.Sensor.DeviceModuleGuid), ct);
+    var sensorDeviceModuleIdMap = await deviceModule.GetDeviceModuleIdsMapGuidsByGuidsAsync(dto.Lanes.Where(x => x.Sensor != null).Select(x => x.Sensor.DeviceModule.Guid ?? Guid.Empty), ct);
 
 
     var d = new Turnstile(
@@ -52,15 +52,13 @@ public sealed class TurnstileService(
           r.SlotNo,
           r.Mode,
           r.Metadata,
-          r.Vendor,
           r.ReaderDirection,
-          readerDeviceModuleIdMap[r.DeviceModuleGuid]
+          readerDeviceModuleIdMap[r.DeviceModule.Guid ?? Guid.Empty]
         )).ToList(),
         x.Sensor == null ? null : new Sensor(
           x.Sensor.SlotNo,
           x.Sensor.Metadata,
-          x.Sensor.Vendor,
-          sensorDeviceModuleIdMap[x.Sensor.DeviceModuleGuid]
+          sensorDeviceModuleIdMap[x.Sensor.DeviceModule.Guid ?? Guid.Empty]
           )
       )).ToList(),
       locationId
@@ -135,21 +133,21 @@ public sealed class TurnstileService(
     //var readerDeviceModuleIdMap = await bus.QueryAsync(new DeviceModuleIdsMapGuidsByGuidsQuery(dto.Lanes.SelectMany(x => x.Readers.Select(r => r.DeviceModuleGuid))));
     //var sensorDeviceModuleIdMap = await bus.QueryAsync(new DeviceModuleIdsMapGuidsByGuidsQuery(dto.Lanes.Where(x => x.Sensor != null).Select(x => x.Sensor.DeviceModuleGuid)));
 
-    foreach (var guid in dto.Lanes.SelectMany(x => x.Readers.Select(r => r.DeviceModuleGuid)))
+    foreach (var guid in dto.Lanes.SelectMany(x => x.Readers.Select(r => r.DeviceModule.Guid ?? Guid.Empty)))
     {
       if (!await repo.IsAnyGuidAsync(guid, ct))
         throw new NotFoundException(EntityType.DEVICE_MODULE.ToString(), guid.ToString());
     }
 
-    var readerDeviceModuleIdMap = await deviceModule.GetDeviceModuleIdsMapGuidsByGuidsAsync(dto.Lanes.SelectMany(x => x.Readers.Select(r => r.DeviceModuleGuid)), ct);
+    var readerDeviceModuleIdMap = await deviceModule.GetDeviceModuleIdsMapGuidsByGuidsAsync(dto.Lanes.SelectMany(x => x.Readers.Select(r => r.DeviceModule.Guid ?? Guid.Empty)), ct);
 
-    foreach (var guid in dto.Lanes.Where(x => x.Sensor != null).Select(x => x.Sensor.DeviceModuleGuid))
+    foreach (var guid in dto.Lanes.Where(x => x.Sensor != null).Select(x => x.Sensor.DeviceModule.Guid ?? Guid.Empty))
     {
       if (!await repo.IsAnyGuidAsync(guid, ct))
         throw new NotFoundException(EntityType.DEVICE_MODULE.ToString(), guid.ToString());
     }
 
-    var sensorDeviceModuleIdMap = await deviceModule.GetDeviceModuleIdsMapGuidsByGuidsAsync(dto.Lanes.Where(x => x.Sensor != null).Select(x => x.Sensor.DeviceModuleGuid), ct);
+    var sensorDeviceModuleIdMap = await deviceModule.GetDeviceModuleIdsMapGuidsByGuidsAsync(dto.Lanes.Where(x => x.Sensor != null).Select(x => x.Sensor.DeviceModule.Guid ?? Guid.Empty), ct);
 
     var d = new Turnstile(
       dto.Guid,
@@ -161,15 +159,13 @@ public sealed class TurnstileService(
           r.SlotNo,
           r.Mode,
           r.Metadata,
-          r.Vendor,
           r.ReaderDirection,
-          readerDeviceModuleIdMap[r.DeviceModuleGuid]
+          readerDeviceModuleIdMap[r.DeviceModule.Guid ?? Guid.Empty]
         )).ToList(),
         x.Sensor == null ? null : new Sensor(
           x.Sensor.SlotNo,
           x.Sensor.Metadata,
-          x.Sensor.Vendor,
-          sensorDeviceModuleIdMap[x.Sensor.DeviceModuleGuid]
+          sensorDeviceModuleIdMap[x.Sensor.DeviceModule.Guid ?? Guid.Empty]
           )
       )).ToList(),
       locationId
