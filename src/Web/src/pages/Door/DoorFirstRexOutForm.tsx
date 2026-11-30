@@ -22,7 +22,7 @@ type ExtraProps = {
 };
 
 
-const DoorRexOutForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>> = ({
+const DoorFirstRexOutForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>> = ({
   dto,
   setDto,
   type,
@@ -36,9 +36,11 @@ const DoorRexOutForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>
   setInputOption
 }) => {
   const { locationGuid } = useLocation();
-  const isFinished = (dto.rexes.length == 0 || dto.rexes.length > 0 && (dto.rexes[0].slotNo != -1 || dto.rexes[0].slotNo != undefined));
+  const isFinishedFirst = dto.rexes.length > 0 && (dto.rexes[0].slotNo != -1);
+  const isFinishedSecond = dto.rexes.length > 1 && (dto.rexes[1].slotNo != -1);
   const isReadOnly = type == FormType.INFO;
-  const isModuleSelected = dto.rexes.length == 0
+  const isModuleSelectedFirst = dto.rexes.length > 0 && dto.rexes[0].deviceModule.guid == "";
+  const isModuleSelectedSecond = dto.rexes.length > 1 && dto.rexes[1].deviceModule.guid == "";
   useEffect(() => {
     if (setIsNext) {
       let isValid = false;
@@ -76,11 +78,13 @@ const DoorRexOutForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>
       <h6 className="mt-2 mb-2 text-xl font-semibold text-gray-900 dark:text-white">Rex 1</h6>
       <div className="grid grid-cols-2 gap-5">
         <FormField>
-          <Label htmlFor="rex.module">Module *</Label>
+          <Label htmlFor="rex.module">Module</Label>
           <Select
             isString={true}
-            disabled={type == FormType.INFO}
+            disabled={isReadOnly || dto.device.guid == ""}
             name="rex.module"
+            disabledMessage="Please select device"
+            placeholder="Not set"
             options={moduleOption}
             onChange={(e) => {
               setDto((prev) => ({
@@ -92,7 +96,7 @@ const DoorRexOutForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>
                     maskGuid: null,
                     metadata: {
                       debounce: 2,
-                      holdTime: 0,
+                      holdTime: 2,
                       mode: InputMode.NC
                     },
                     vendor: Vendor.aero,
@@ -120,7 +124,7 @@ const DoorRexOutForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>
           />
         </FormField>
         <FormField>
-          <Label htmlFor="rex.slot">Slot *</Label>
+          <Label htmlFor="rex.slot">Slot</Label>
           {/* <Select
           disabled={isReadOnly}
           name="rex.slot"
@@ -149,14 +153,14 @@ const DoorRexOutForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>
             dto.rexes[0]?.slotNo ?? -1
           }
         /> */}
-          <Button disabled={isReadOnly || isModuleSelected} name="select.slot" onClick={handleClick} variant={isFinished ? "primary" : "green"}>
-            {isFinished ? "Select Slot" : "Selected"}
+          <Button disabled={isReadOnly || isModuleSelectedFirst} name="select.slot" onClick={handleClick} variant={isFinishedFirst ? "green" : "primary"}>
+            {isFinishedFirst ? "Selected" : "Select Slot"}
           </Button>
         </FormField>
         <FormField>
           <Label htmlFor="rex0.inputMode">Mode</Label>
           <Select
-            disabled={isReadOnly}
+            disabled={isReadOnly || dto.rexes[0]?.deviceModule.guid == "" || dto.rexes[0]?.deviceModule.guid == undefined}
             name="rex0.inputMode"
             options={[
               {
@@ -197,8 +201,9 @@ const DoorRexOutForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>
         <FormField>
           <Label htmlFor="rex0.inputMode">Debounce</Label>
           <Input
-            disabled={isReadOnly}
+            disabled={isReadOnly || dto.rexes[0]?.deviceModule.guid == "" || dto.rexes[0]?.deviceModule.guid == undefined}
             type="number" min="0" max="15"
+            defaultValue={2}
             value={(dto.rexes[0]?.metadata as AeroRexMetadata)?.debounce ?? ""}
             onChange={(e) =>
               setDto((prev) => ({
@@ -219,7 +224,7 @@ const DoorRexOutForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>
         <FormField>
           <Label htmlFor="rex0.inputMode">Hold Time</Label>
           <Input
-            disabled={isReadOnly}
+            disabled={isReadOnly || dto.rexes[0]?.deviceModule.guid == "" || dto.rexes[0]?.deviceModule.guid == undefined}
             type="number" min="2" max="15"
             defaultValue={2}
             value={(dto.rexes[0]?.metadata as AeroRexMetadata)?.holdTime ?? ""}
@@ -264,193 +269,10 @@ const DoorRexOutForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>
           />
         </FormField>
       </div>
-      <div className="mt-5 mb-5 flex-grow border-t border-gray-600"></div>
-      <h6 className="mt-2 mb-2 text-xl font-semibold text-gray-900 dark:text-white">Rex 2 (Option)</h6>
-      <div className="grid grid-cols-2 gap-5">
-        <FormField>
-          <Label htmlFor="rex.module">Module *</Label>
-          <Select
-            isString={true}
-            disabled={isReadOnly && dto.rexes[0]?.deviceModule.guid !== ""}
-            name="rex.module"
-            options={moduleOption}
-            onChange={(e) => {
-              setDto((prev) => ({
-                ...prev,
-                rexes: [
-                  ...prev.rexes
-                  , {
-                    slotNo: -1,
-                    mode: InputMode.NC,
-                    maskGuid: null,
-                    metadata: {
-                      debounce: 2,
-                      holdTime: 0,
-                      mode: InputMode.NC
-                    },
-                    vendor: Vendor.aero,
-                    deviceModule:{
-                      guid:e.target.value,
-                      name:moduleOption.find(x => x.value == e.target.value)?.label ?? "",
-                      vendor:null
-                    },
-                    timeZone:{
-                      guid:"",
-                      name:null,
-                      vendor:null
-                    }
-                  }]
-              }))
-              handleChange(e)
-            }
-
-            }
-            className="dark:bg-dark-900"
-            defaultValue={
-              dto.rexes[1]?.deviceModule.guid ?? ""
-            }
-          />
-        </FormField>
-        <FormField>
-          <Label htmlFor="rex.slot">Slot *</Label>
-          <Select
-            disabled={isReadOnly}
-            name="rex.slot"
-            options={inputOption.filter(x => x.value !== dto.rexes[0]?.slotNo)}
-            onChange={(e) =>
-              setDto((prev) => ({
-                ...prev,
-                rexes: prev.rexes.map((d, i) =>
-                  i == 1 ?
-                    {
-                      ...d,
-                      slotNo: Number(e.target.value)
-                    }
-                    :
-                    d
-                )
-              }))
-            }
-            className="dark:bg-dark-900"
-            defaultValue={
-              dto.rexes[1]?.slotNo ?? -1
-            }
-          />
-        </FormField>
-        <FormField>
-          <Label htmlFor="rex0.inputMode">Mode</Label>
-          <Select
-            disabled={isReadOnly}
-            name="rex0.inputMode"
-            options={[
-              {
-                label: "Normally Close",
-                value: InputMode.NC
-              },
-              {
-                label: "Normally Open",
-                value: InputMode.NO
-              },
-              {
-                label: "Standard Noraml 1K Active 2K",
-                value: InputMode.StandardN1A2
-              },
-              {
-                label: "Standard Noraml 2K Active 1K",
-                value: InputMode.StandardN2A1
-              }
-            ]}
-            onChange={(e) =>
-              setDto((prev) => ({
-                ...prev,
-                rexes: prev.rexes.map((d, i) =>
-                  i == 1 ? {
-                    ...d,
-                    metadata: {
-                      ...(d.metadata as AeroRexMetadata),
-                      mode: Number(e.target.value)
-                    }
-                  } : d
-                )
-              }))
-            }
-            className="dark:bg-dark-900"
-            defaultValue={(dto.rexes[1]?.metadata as AeroRexMetadata)?.mode ?? InputMode.NC}
-          />
-        </FormField>
-        <FormField>
-          <Label htmlFor="rex0.inputMode">Debounce</Label>
-          <Input
-            disabled={isReadOnly}
-            type="number" min="0" max="15"
-            value={(dto.rexes[1]?.metadata as AeroRexMetadata)?.debounce ?? ""}
-            onChange={(e) =>
-              setDto((prev) => ({
-                ...prev,
-                rexes: prev.rexes.map((d, i) =>
-                  i == 1 ? {
-                    ...d,
-                    metadata: {
-                      ...(d.metadata as AeroRexMetadata),
-                      debounce: Number(e.target.value)
-                    }
-                  } : d
-                )
-              }))
-            }
-          />
-        </FormField>
-        <FormField>
-          <Label htmlFor="rex0.inputMode">Hold Time</Label>
-          <Input
-            disabled={isReadOnly}
-            type="number" min="2" max="15"
-            defaultValue={2}
-            value={(dto.rexes[1]?.metadata as AeroRexMetadata)?.holdTime ?? ""}
-            onChange={(e) =>
-              setDto((prev) => ({
-                ...prev,
-                rexes: prev.rexes.map((d, i) =>
-                  i == 1 ? {
-                    ...d,
-                    metadata: {
-                      ...(d.metadata as AeroRexMetadata),
-                      holdTime: Number(e.target.value)
-                    }
-                  } : d
-                )
-              }))
-            }
-          />
-        </FormField>
-        <FormField>
-          <Label htmlFor="rex0.MaskTimeZone">Mask Time (Optional)</Label>
-          <Select
-            isString={true}
-            disabled={isReadOnly}
-            name="rex0.MaskTimeZone"
-            options={timeOption}
-            onChange={(e) =>
-              setDto((prev) => ({
-                ...prev,
-                rexes: prev.rexes.map((d, i) =>
-                  i == 1 ? {
-                    ...d,
-                    maskGuid: e.target.value
-                  } : d
-                )
-              }))
-            }
-            className="dark:bg-dark-900"
-            defaultValue={
-              dto.rexes[1]?.maskGuid ?? ""
-            }
-          />
-        </FormField>
-      </div>
+      
 
     </>
   );
 };
 
-export default DoorRexOutForm;
+export default DoorFirstRexOutForm;

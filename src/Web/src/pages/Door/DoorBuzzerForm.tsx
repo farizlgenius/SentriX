@@ -35,6 +35,7 @@ const DoorBuzzerForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>
         isString={true}
           disabled={type == FormType.INFO}
           name="buzzer.module"
+          disabledMessage="Not set"
           options={moduleOption}
           onChange={(e) => {
             setDto((prev) => ({

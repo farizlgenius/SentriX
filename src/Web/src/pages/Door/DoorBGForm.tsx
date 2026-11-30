@@ -1,4 +1,4 @@
-import React, { PropsWithChildren, useEffect } from "react";
+import React, { PropsWithChildren } from "react";
 import { FormProp, FormType } from "../../model/Form/FormProp";
 import { DoorDto } from "../../model/Door/DoorDto";
 import { FormField } from "../../components/form/template/FormTemplate";
@@ -37,6 +37,7 @@ const DoorBGForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>> = 
           isString={true}
           disabled={type == FormType.INFO}
           name="bg.module"
+          disabledMessage="Not set"
           options={moduleOption}
           onChange={(e) => {
             setDto((prev) => ({
@@ -136,7 +137,7 @@ const DoorBGForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>> = 
           }
           className="dark:bg-dark-900"
           defaultValue={
-            (dto.bg?.metadata as AeroBgMetadata).mode ?? InputMode.NC
+            (dto.bg?.metadata as AeroBgMetadata)?.mode ?? InputMode.NC
           }
         />
       </FormField>

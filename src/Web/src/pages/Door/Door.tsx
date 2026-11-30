@@ -35,7 +35,7 @@ import { DoorType } from "../../enum/DoorType";
 import { Vendor } from "../../enum/Vendor";
 import DoorInForm from "./DoorInForm";
 import DoorOutForm from "./DoorOutForm";
-import DoorRexOutForm from "./DoorRexOutForm";
+import DoorFirstRexOutForm from "./DoorFirstRexOutForm";
 import DoorGeneralForm from "./DoorGeneralForm";
 import DoorMonitorForm from "./DoorMonitorForm";
 import DoorBuzzerForm from "./DoorBuzzerForm";
@@ -63,11 +63,13 @@ import { ChangeOfStateEncode } from "../../enum/ChangeOfStateEncode";
 import { DoorExtendFeatureType } from "../../enum/DoorExtendFeatureType";
 import { AeroSlotType, useAeroComponentLayout } from "../../context/AeroComponentLayoutContext";
 import { BaseDto } from "../../model/BaseDto";
+import DoorSecondRexOutForm from "./DoorSecondRexOutForm";
 
 // ACR Page
 const DOOR_TABLE_HEADER: string[] = [
   "Name",
   "Type",
+  "Action"
 ];
 const DOOR_KEY: string[] = ["name", "doorType"];
 
@@ -90,6 +92,10 @@ const Door = () => {
   } = usePopup();
 
 
+  const defaultOption:Options = {
+    label:"Not set",
+    value:-1
+  }
 
   const defaultDoorDto: DoorDto = {
     guid: "",
@@ -655,10 +661,29 @@ const Door = () => {
           ]
           : [
             {
-              label: "Rex",
+              label: "Rex1",
               icon: <DoorOutIcon />,
               content: (
-                <DoorRexOutForm
+                <DoorFirstRexOutForm
+                  dto={dto}
+                  setDto={setDto}
+                  type={formType}
+                  inputOption={inputOption}
+                  handleChange={handleChange}
+                  moduleOption={inputModuleOption}
+                  fetchTime={fetchTime}
+                  timeOption={timeOption}
+                  setIsNext={setIsNext}
+                  setInputOption={setInputOption}
+                  handleClick={handleClick}
+                />
+              ),
+            },
+            {
+              label: "Rex2",
+              icon: <DoorOutIcon />,
+              content: (
+                <DoorSecondRexOutForm
                   dto={dto}
                   setDto={setDto}
                   type={formType}
@@ -869,7 +894,8 @@ const Door = () => {
     | "General"
     | "DoorIn"
     | "DoorOut"
-    | "Rex"
+    | "Rex1"
+    | "Rex2"
     | "Relay"
     | "Buzzer"
     | "BreakGlass"
@@ -907,7 +933,8 @@ const Door = () => {
         (reader) => reader.readerDirection === ReaderDirection.Out
       )
     ),
-    Rex: hasAssignedSlot(dto.rexes[0]),
+    Rex1: hasAssignedSlot(dto.rexes[0]),
+    Rex2: hasAssignedSlot(dto.rexes[1]),
     Relay: hasAssignedSlot(dto.relay),
     Buzzer: hasAssignedSlot(dto.buzzer),
     BreakGlass: hasAssignedSlot(dto.bg),
@@ -953,7 +980,8 @@ const Door = () => {
     General: "General",
     DoorIn: "DoorIn",
     DoorOut: "DoorOut",
-    Rex: "RexOut",
+    Rex1: "FirstRexOut",
+    Rex2: "SecondRexOut",
     Relay: "Relay",
     Buzzer: "Buzzer",
     BreakGlass: "BreakGlass",
@@ -964,7 +992,8 @@ const Door = () => {
     General : "General",
     DoorIn: "DoorIn",
     DoorOut: "DoorOut",
-    Rex: "Rex",
+    Rex1: "Rex1",
+    Rex2: "Rex2",
     Relay: "Relay",
     Buzzer: "Buzzer",
     BreakGlass: "BreakGlass",
@@ -1000,7 +1029,8 @@ const Door = () => {
       General: "General",
       DoorIn: "DoorIn",
       DoorOut: "DoorOut",
-      Rex: "Rex",
+      Rex1: "Rex1",
+      Rex2: "Rex2",
       Relay: "Relay",
       Buzzer: "Buzzer",
       BreakGlass: "BreakGlass",
@@ -1066,7 +1096,7 @@ const Door = () => {
     const slotCategory: AeroSlotType =
       selected === "DoorIn" || selected === "DoorOut"
         ? "reader"
-        : selected === "Rex" || selected === "BreakGlass" || selected === "Sensor"
+        : selected === "Rex1" || selected === "Rex2" || selected === "BreakGlass" || selected === "Sensor"
           ? "input"
           : "output";
 
@@ -1232,17 +1262,44 @@ const Door = () => {
                 </text>
 
                 {dto.type == DoorType.Dual
-                  ? device("DoorOut", 665, 255, 16, 38)
-                  : device("Rex", 665, 255, 16, 38)}
-                <text
+                  ? <>
+                  {device("DoorOut", 665, 255, 16, 38)}
+                    <text
                   x="700"
                   y="280"
                   className="fill-gray-900 dark:fill-gray-100"
                   fontSize="15"
                   fontWeight="600"
                 >
-                  {dto.type == DoorType.Dual ? "Reader" : "REX"}
+                  {"Reader"}
                 </text>
+                  </>
+                  : 
+                  <>
+                  {device("Rex1", 665, 255, 16, 38)}
+                  <text
+                  x="700"
+                  y="280"
+                  className="fill-gray-900 dark:fill-gray-100"
+                  fontSize="15"
+                  fontWeight="600"
+                >
+                  {"Rex1"}
+                </text>
+                {device("Rex2", 665, 300, 16, 38)}
+                  <text
+                  x="700"
+                  y="325"
+                  className="fill-gray-900 dark:fill-gray-100"
+                  fontSize="15"
+                  fontWeight="600"
+                >
+                  {"Rex2"}
+                </text>
+                  </>
+                  
+                  }
+                
                 <text
                   x="580"
                   y="433"
@@ -1343,11 +1400,27 @@ const Door = () => {
                         setInputOption(Helper.updateOptionIsTaken(inputOption,e,dto.sensor?.slotNo))
                         setComponentLayout(false);
                         break;
-                      case "Rex":
+                      case "Rex1":
                         setDto((prev) => ({
                             ...prev,
                             rexes: prev.rexes.map((d,i) => 
                             i == 0 ? 
+                            {
+                              ...d,
+                              slotNo:e
+                            }
+                            :
+                            d
+                            )
+                          }))
+                        setInputOption(Helper.updateOptionIsTaken(inputOption,e,dto.rexes[0]?.slotNo))
+                        setComponentLayout(false);
+                        break;
+                      case "Rex2":
+                        setDto((prev) => ({
+                            ...prev,
+                            rexes: prev.rexes.map((d,i) => 
+                            i == 1 ? 
                             {
                               ...d,
                               slotNo:e
@@ -1438,11 +1511,18 @@ const Door = () => {
                 : reader,
             ),
           };
-        case "Rex":
+        case "Rex1":
           return {
             ...prev,
             rexes: prev.rexes.map((rex, index) =>
               index === 0 ? { ...rex, slotNo } : rex,
+            ),
+          };
+        case "Rex2":
+          return {
+            ...prev,
+            rexes: prev.rexes.map((rex, index) =>
+              index === 1 ? { ...rex, slotNo } : rex,
             ),
           };
         case "BreakGlass":

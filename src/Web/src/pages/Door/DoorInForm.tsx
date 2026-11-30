@@ -92,6 +92,7 @@ const DoorInForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>> = 
           isString={true}
           disabled={isReadOnly || dto.device.guid == ""}
           name="readerIn.module"
+          disabledMessage="Please select device"
           options={moduleOption}
           placeholder="Select Option"
           onChange={(e) => {

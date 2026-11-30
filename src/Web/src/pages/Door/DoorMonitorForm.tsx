@@ -70,6 +70,7 @@ const DoorMonitorForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
           disabled={type == FormType.INFO}
           name="sensor.module"
           options={moduleOption}
+          disabledMessage="Not set"
           onChange={(e) => {
              setDto((prev) => ({
               ...prev,
