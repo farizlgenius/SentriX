@@ -15008,3 +15008,17 @@ Begin - SCP Driver DLL (64-bit) version 4.7.1.43
 93976.788 0(0), enCcAcrSrq: 0407 1 2 1
 94614.250 Shutting down debug Thread...
 File closed Fri Dec  4 21:30:14 2026
+Debug file SCPDEBUG.txt <SCPDEBUGc.txt> <SCPDEBUG.TXT> opened Sun Dec  6 22:43:18 2026
+Begin - SCP Driver DLL (64-bit) version 4.7.1.43
+71799.000 WSAStartup ok
+71799.019 RNG_X931A24 Initialized
+71799.019 1, enCcSystem: 011 1 1024 0 0 1
+71799.259 1, enCcCreateChannel: 0012 1 7 3333 0 3000 0 "" 0
+71799.914 listen(lsock) created socket=3388 on port 3333
+71799.914 Listen Successful, port: 3333
+71886.775 0(0), enCcReader: 0112 0 1 0 0 1 2 1 0 0
+71887.193 0(0), enCcACR: 0115 0 1 1 0 -1 0 0 -1 -1 1 5 0 -1 -1 1 -1 -1 -1 -1 0 0 -1 -1 0 255 0 -1 1 256 0 2 5 0 0 0 5 1 -1 0 0 0 0
+71888.479 0(0), enCcAcrSrq: 0407 1 1 1
+71893.096 0(0), enCcACR: 0115 0 1 1 0 -1 -1 -1 -1 -1 1 5 0 -1 -1 1 -1 -1 -1 -1 0 0 -1 -1 0 255 0 -1 1 0 0 1 1 0 0 0 5 1 0 0 0 0 0
+72803.777 Shutting down debug Thread...
+File closed Sun Dec  6 23:00:03 2026

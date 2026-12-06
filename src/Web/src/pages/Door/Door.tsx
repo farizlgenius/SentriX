@@ -712,7 +712,7 @@ const Door = () => {
         {
           label: "Buzzer",
           icon: <OnIcon />,
-          content: <DoorBuzzerForm dto={dto} setDto={setDto} type={formType} moduleOption={outputModuleOption} handleChange={handleChange} setIsNext={setIsNext} handleClick={handleClick} />,
+          content: <DoorBuzzerForm timeOption={timeOption} dto={dto} setDto={setDto} type={formType} moduleOption={outputModuleOption} handleChange={handleChange} setIsNext={setIsNext} handleClick={handleClick} />,
         },
         {
           label: "BreakGlass",

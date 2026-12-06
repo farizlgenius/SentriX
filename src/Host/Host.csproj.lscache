@@ -111,7 +111,6 @@ obj/Debug/net10.0/win-x64/
  .NETCoreApp,Version=v10.0.AssemblyAttributes.cs
  Host.AssemblyInfo.cs
  Host.GlobalUsings.g.cs
- Host.MvcApplicationPartsAssemblyInfo.cs
 HostDependencyInjection.cs
 Program.cs
 StartupTask.cs

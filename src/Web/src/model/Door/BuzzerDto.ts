@@ -6,4 +6,5 @@ export interface BuzzerDto {
   slotNo: number;
   metadata: string | AeroBuzzerMetadata;
   deviceModule:BaseDto;
+  timeZone:BaseDto | null;
 }

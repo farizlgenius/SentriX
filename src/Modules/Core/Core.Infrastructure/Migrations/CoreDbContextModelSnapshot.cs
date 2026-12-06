@@ -840,6 +840,9 @@ namespace Core.Infrastructure.Migrations
                     b.Property<short>("slot_no")
                         .HasColumnType("smallint");
 
+                    b.Property<int>("timezone_id")
+                        .HasColumnType("integer");
+
                     b.Property<DateTime>("updated_at")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone")
@@ -853,6 +856,8 @@ namespace Core.Infrastructure.Migrations
                         .IsUnique();
 
                     b.HasIndex("locationid");
+
+                    b.HasIndex("timezone_id");
 
                     b.HasIndex("guid", "id", "door_id", "device_module_id", "slot_no")
                         .IsUnique();
@@ -6234,7 +6239,7 @@ namespace Core.Infrastructure.Migrations
                             is_active = true,
                             is_default = false,
                             name = "Held open pre-alarm",
-                            trigger_code_id = 77,
+                            trigger_code_id = 81,
                             updated_at = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             value = (short)1
                         },
@@ -6246,7 +6251,7 @@ namespace Core.Infrastructure.Migrations
                             is_active = true,
                             is_default = false,
                             name = "Forced open cancelled",
-                            trigger_code_id = 77,
+                            trigger_code_id = 81,
                             updated_at = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             value = (short)2
                         },
@@ -6258,7 +6263,7 @@ namespace Core.Infrastructure.Migrations
                             is_active = true,
                             is_default = false,
                             name = "Held open cancelled",
-                            trigger_code_id = 77,
+                            trigger_code_id = 81,
                             updated_at = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             value = (short)3
                         },
@@ -6270,7 +6275,7 @@ namespace Core.Infrastructure.Migrations
                             is_active = true,
                             is_default = false,
                             name = "Held or force cancelled",
-                            trigger_code_id = 77,
+                            trigger_code_id = 81,
                             updated_at = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             value = (short)4
                         },
@@ -6282,7 +6287,7 @@ namespace Core.Infrastructure.Migrations
                             is_active = true,
                             is_default = false,
                             name = "Door closed",
-                            trigger_code_id = 77,
+                            trigger_code_id = 81,
                             updated_at = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             value = (short)5
                         },
@@ -6294,7 +6299,7 @@ namespace Core.Infrastructure.Migrations
                             is_active = true,
                             is_default = false,
                             name = "Door opened",
-                            trigger_code_id = 77,
+                            trigger_code_id = 81,
                             updated_at = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             value = (short)6
                         },
@@ -6306,7 +6311,7 @@ namespace Core.Infrastructure.Migrations
                             is_active = true,
                             is_default = false,
                             name = "Held open pre-alarm cancel",
-                            trigger_code_id = 77,
+                            trigger_code_id = 81,
                             updated_at = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             value = (short)7
                         },
@@ -6318,7 +6323,7 @@ namespace Core.Infrastructure.Migrations
                             is_active = true,
                             is_default = false,
                             name = "Forced open only",
-                            trigger_code_id = 78,
+                            trigger_code_id = 82,
                             updated_at = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             value = (short)1
                         },
@@ -6330,7 +6335,7 @@ namespace Core.Infrastructure.Migrations
                             is_active = true,
                             is_default = false,
                             name = "Held open after normal",
-                            trigger_code_id = 78,
+                            trigger_code_id = 82,
                             updated_at = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             value = (short)2
                         },
@@ -6342,7 +6347,7 @@ namespace Core.Infrastructure.Migrations
                             is_active = true,
                             is_default = false,
                             name = "Forced and held open",
-                            trigger_code_id = 78,
+                            trigger_code_id = 82,
                             updated_at = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             value = (short)3
                         },
@@ -6354,7 +6359,7 @@ namespace Core.Infrastructure.Migrations
                             is_active = true,
                             is_default = false,
                             name = "Forced open only",
-                            trigger_code_id = 78,
+                            trigger_code_id = 82,
                             updated_at = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             value = (short)4
                         },
@@ -6366,7 +6371,7 @@ namespace Core.Infrastructure.Migrations
                             is_active = true,
                             is_default = false,
                             name = "Forced or held open",
-                            trigger_code_id = 78,
+                            trigger_code_id = 82,
                             updated_at = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             value = (short)5
                         },
@@ -6378,7 +6383,7 @@ namespace Core.Infrastructure.Migrations
                             is_active = true,
                             is_default = false,
                             name = "Reader tamper",
-                            trigger_code_id = 78,
+                            trigger_code_id = 82,
                             updated_at = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             value = (short)6
                         },
@@ -8775,7 +8780,7 @@ namespace Core.Infrastructure.Migrations
                             id = 9,
                             guid = new Guid("00000000-0000-0000-0000-000000000000"),
                             name = "Door status monitor change-of-state",
-                            trigger_source_id = 10,
+                            trigger_source_id = 12,
                             value = (short)9
                         },
                         new
@@ -9700,11 +9705,18 @@ namespace Core.Infrastructure.Migrations
                         .WithMany()
                         .HasForeignKey("locationid");
 
+                    b.HasOne("Core.Infrastructure.Persistences.Entities.TimeZone", "timezone")
+                        .WithMany("buzzers")
+                        .HasForeignKey("timezone_id")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.Navigation("device_module");
 
                     b.Navigation("door");
 
                     b.Navigation("location");
+
+                    b.Navigation("timezone");
                 });
 
             modelBuilder.Entity("Core.Infrastructure.Persistences.Entities.Card", b =>
@@ -11117,6 +11129,8 @@ namespace Core.Infrastructure.Migrations
             modelBuilder.Entity("Core.Infrastructure.Persistences.Entities.TimeZone", b =>
                 {
                     b.Navigation("action_targets");
+
+                    b.Navigation("buzzers");
 
                     b.Navigation("group_components");
 

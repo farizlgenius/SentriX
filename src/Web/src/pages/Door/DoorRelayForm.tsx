@@ -84,6 +84,7 @@ handleClick,
                       name:moduleOption.find(x => x.value == e.target.value)?.label ?? "",
                       vendor:null
                     },
+                timeZone:null,
                 metadata: {
                   strikeMin: 1,
                   strikeMax: 5,

@@ -5,7 +5,6 @@ import Label from "../../components/form/Label";
 import { FormProp, FormType } from "../../model/Form/FormProp";
 import Select from "../../components/form/Select";
 import { Options } from "../../model/Options";
-import { Vendor } from "../../enum/Vendor";
 import { DriveMode } from "../../enum/DriveMode";
 import { OfflineMode } from "../../enum/OfflineMode";
 import { AeroBuzzerMetadata } from "../../model/Door/AeroBuzzerMetadata";
@@ -13,6 +12,7 @@ import Button from "../../components/ui/button/Button";
 
 type ExtraProps = {
   moduleOption:Options[]
+  timeOption:Options[]
 };
 
 const DoorBuzzerForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>> = ({
@@ -21,7 +21,8 @@ const DoorBuzzerForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>
   type,
   moduleOption,
   handleClick,
-  handleChange
+  handleChange,
+  timeOption
 }) => {
   const isFinished = dto.buzzer?.slotNo == undefined || dto.buzzer?.slotNo == -1;
       const isReadOnly = type == FormType.INFO;
@@ -50,6 +51,11 @@ const DoorBuzzerForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>
                 },
                 deviceModule:{
                   guid:e.target.value,
+                  name:null,
+                  vendor:null
+                },
+                timeZone:{
+                  guid:"",
                   name:null,
                   vendor:null
                 },
@@ -167,6 +173,35 @@ const DoorBuzzerForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>
           }
         />
       </FormField>
+      <FormField>
+          <Label htmlFor="rex0.MaskTimeZone">Time Zone</Label>
+          <Select
+            isString={true}
+            disabled={isReadOnly || dto.buzzer?.deviceModule.guid == "" || dto.buzzer?.deviceModule.guid == undefined}
+            name="rex0.MaskTimeZone"
+            disabledMessage="Please select module"
+            placeholder="Not set"
+            options={timeOption}
+            onChange={(e) =>
+              setDto(prev => ({
+                ...prev,
+                buzzer:prev.buzzer != null ? {
+                  ...prev.buzzer,
+                  timeZone:prev.buzzer.timeZone != null ? {
+                    guid:e.target.value,
+                    name:null,
+                    vendor:null
+                  } : prev.buzzer.timeZone
+                } :
+                prev.buzzer
+              }))
+            }
+            className="dark:bg-dark-900"
+            defaultValue={
+              dto.buzzer?.timeZone?.guid ?? ""
+            }
+          />
+        </FormField>
     </div>
   );
 };
