@@ -1247,6 +1247,20 @@ public sealed class CoreDbContext(DbContextOptions<CoreDbContext> options) : DbC
                   .HasForeignKey(x => x.timezone_id)
                   .OnDelete(DeleteBehavior.SetNull);
 
+            modelBuilder.Entity<Persistences.Entities.TimeZone>()
+                  .HasMany(x => x.buzzers)
+                  .WithOne(x => x.timezone)
+                  .IsRequired(false)
+                  .HasForeignKey(x => x.timezone_id)
+                  .OnDelete(DeleteBehavior.SetNull);
+
+            modelBuilder.Entity<Persistences.Entities.TimeZone>()
+                  .HasMany(x => x.rexes)
+                  .WithOne(x => x.timezone)
+                  .IsRequired(false)
+                  .HasForeignKey(x => x.timezone_id)
+                  .OnDelete(DeleteBehavior.SetNull);
+
 
             modelBuilder.Entity<TimeZoneInterval>()
                   .HasOne(x => x.timezone)
@@ -2292,7 +2306,7 @@ public sealed class CoreDbContext(DbContextOptions<CoreDbContext> options) : DbC
                 new TriggerType { id = 6, name = "Formatted card: card number only", value = 0x06, trigger_source_id = 10 },
                 new TriggerType { id = 7, name = "Change-of-state", value = 0x07, trigger_source_id = 3 },
                 new TriggerType { id = 8, name = "Exit request", value = 0x08, trigger_source_id = 10 },
-                new TriggerType { id = 9, name = "Door status monitor change-of-state", value = 0x09, trigger_source_id = 10 },
+                new TriggerType { id = 9, name = "Door status monitor change-of-state", value = 0x09, trigger_source_id = 12 },
                 new TriggerType { id = 10, name = "Procedure (command list) log", value = 0x0A, trigger_source_id = 16 },
                 new TriggerType { id = 11, name = "User command request report", value = 0x0B, trigger_source_id = 10 },
                 new TriggerType { id = 12, name = "Change of state: trigger variable, time zone, & triggers", value = 0x0C, trigger_source_id = 15 },
@@ -2618,20 +2632,20 @@ public sealed class CoreDbContext(DbContextOptions<CoreDbContext> options) : DbC
             modelBuilder.Entity<TriggerArg>()
                   .HasData(
                         // TypeDoorCos Secure
-                        new TriggerArg { id = 1, name = "Held open pre-alarm", trigger_code_id = 77,value=1 },
-                        new TriggerArg { id = 2, name = "Forced open cancelled", trigger_code_id = 77,value=2 },
-                        new TriggerArg { id = 3, name = "Held open cancelled", trigger_code_id = 77,value=3 },
-                        new TriggerArg { id = 4, name = "Held or force cancelled", trigger_code_id = 77,value=4 },
-                        new TriggerArg { id = 5, name = "Door closed", trigger_code_id = 77,value=5 },
-                        new TriggerArg { id = 6, name = "Door opened", trigger_code_id = 77,value=6 },
-                        new TriggerArg { id = 7, name = "Held open pre-alarm cancel", trigger_code_id = 77,value=7 },
+                        new TriggerArg { id = 1, name = "Held open pre-alarm", trigger_code_id = 81,value=1 },
+                        new TriggerArg { id = 2, name = "Forced open cancelled", trigger_code_id = 81,value=2 },
+                        new TriggerArg { id = 3, name = "Held open cancelled", trigger_code_id = 81,value=3 },
+                        new TriggerArg { id = 4, name = "Held or force cancelled", trigger_code_id = 81,value=4 },
+                        new TriggerArg { id = 5, name = "Door closed", trigger_code_id = 81,value=5 },
+                        new TriggerArg { id = 6, name = "Door opened", trigger_code_id = 81,value=6 },
+                        new TriggerArg { id = 7, name = "Held open pre-alarm cancel", trigger_code_id = 81,value=7 },
                         // TypeDoorCos Alarm
-                        new TriggerArg { id = 8, name = "Forced open only", trigger_code_id = 78,value=1 },
-                        new TriggerArg { id = 9, name = "Held open after normal", trigger_code_id = 78,value=2 },
-                        new TriggerArg { id = 10, name = "Forced and held open", trigger_code_id = 78,value=3 },
-                        new TriggerArg { id = 11, name = "Forced open only", trigger_code_id = 78,value=4 },
-                        new TriggerArg { id = 12, name = "Forced or held open", trigger_code_id = 78,value=5 },
-                        new TriggerArg { id = 13, name = "Reader tamper", trigger_code_id = 78,value=6 },
+                        new TriggerArg { id = 8, name = "Forced open only", trigger_code_id = 82,value=1 },
+                        new TriggerArg { id = 9, name = "Held open after normal", trigger_code_id = 82,value=2 },
+                        new TriggerArg { id = 10, name = "Forced and held open", trigger_code_id = 82,value=3 },
+                        new TriggerArg { id = 11, name = "Forced open only", trigger_code_id = 82,value=4 },
+                        new TriggerArg { id = 12, name = "Forced or held open", trigger_code_id = 82,value=5 },
+                        new TriggerArg { id = 13, name = "Reader tamper", trigger_code_id = 82,value=6 },
                         // Type Cose
                         new TriggerArg { id = 14, name = "Inactive", trigger_code_id = 62,value=1 },
                         new TriggerArg { id = 15, name = "Active", trigger_code_id = 62,value=2 },

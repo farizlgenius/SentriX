@@ -23,7 +23,7 @@ const DoorBuzzerForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>
   handleClick,
   handleChange
 }) => {
-  const isFinished = dto.buzzer?.slotNo == undefined ;
+  const isFinished = dto.buzzer?.slotNo == undefined || dto.buzzer?.slotNo == -1;
       const isReadOnly = type == FormType.INFO;
       const isModuleSelected = dto.buzzer?.deviceModule.guid  == "" || dto.buzzer?.deviceModule  == undefined;
 
@@ -33,9 +33,10 @@ const DoorBuzzerForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>
         <Label htmlFor="buzzer.module">Buzzer - Module</Label>
         <Select
         isString={true}
-          disabled={type == FormType.INFO}
+          disabled={isReadOnly || dto.device.guid == ""}
           name="buzzer.module"
-          disabledMessage="Not set"
+          disabledMessage="Please select device"
+          placeholder="Not set"
           options={moduleOption}
           onChange={(e) => {
             setDto((prev) => ({
@@ -91,7 +92,8 @@ const DoorBuzzerForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>
        <FormField>
         <Label htmlFor="relay.relayMode">Drive Mode</Label>
         <Select
-          disabled={isReadOnly}
+          disabled={isReadOnly || dto.buzzer?.deviceModule.guid == "" || dto.buzzer?.deviceModule == undefined}
+          disabledMessage="Please select module"
           name="strkMode"
           options={[
             {
@@ -127,7 +129,8 @@ const DoorBuzzerForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>
       <FormField>
         <Label htmlFor="relay.relayMode">Offline Mode</Label>
         <Select
-          disabled={isReadOnly}
+         disabled={isReadOnly || dto.buzzer?.deviceModule.guid == "" || dto.buzzer?.deviceModule == undefined}
+          disabledMessage="Please select module"
           name="strkMode"
           options={[
             {

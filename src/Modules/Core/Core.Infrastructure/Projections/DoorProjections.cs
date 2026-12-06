@@ -39,7 +39,12 @@ public static class DoorProjections
         x.buzzer.device_module.guid,
         x.buzzer.device_module.name,
         x.buzzer.device_module.device.vendor
-      )
+      ),
+      new BaseDto(
+        x.buzzer.timezone.guid,
+        x.buzzer.timezone.name
+      ),
+      x.buzzer.guid
   ),
   x.rexes.Select(x => new RexDto(
     x.slot_no,
@@ -89,7 +94,8 @@ public static class DoorProjections
       x.bg.device_module.guid,
       x.bg.device_module.name,
       x.bg.device_module.device.vendor
-    )
+    ),
+    x.bg.guid
   ),
   x.extended_feature_type,
   x.interior_push_button == null ? null : new InteriorPushButtonDto(

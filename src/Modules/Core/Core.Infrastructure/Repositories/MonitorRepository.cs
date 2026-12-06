@@ -42,11 +42,17 @@ public sealed class MonitorRepository(CoreDbContext context) : BaseRepository<Pe
 
       public async Task<short> GetFreeExeternalIdByMacAsync(string mac, int max, IEnumerable<short>? exception = null, CancellationToken ct = default)
       {
-            var existingIds = await Context.Inputs
+            var inputIds = Context.Inputs
                   .AsNoTracking()
                   .Where(x => x.device_module.device.mac == mac)
-                  .Select(x => x.external_id!.Value)
-                  .ToArrayAsync(ct);
+                  .Select(x => x.external_id!.Value);
+
+            var bgIds = Context.BreakGlasses
+                  .AsNoTracking()
+                  .Where(x => x.device_module.device.mac == mac)
+                  .Select(x => x.external_id!.Value);
+
+            var existingIds = await inputIds.Union(bgIds).ToListAsync(ct);
 
             var existIdsHash = existingIds.ToHashSet();
 

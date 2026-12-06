@@ -722,7 +722,7 @@ const Door = () => {
         {
           label: "Advance",
           icon: <DoorIcon />,
-          content: <DoorAdvanceForm dto={dto} setDto={setDto} type={formType} handleChange={handleChange} setIsNext={setIsNext} moduleOption={readerModuleOption} outputOption={outputOption} intputOption={inputOption} handleClick={handleClick} />
+          content: <DoorAdvanceForm dto={dto} setDto={setDto} type={formType} handleChange={handleChange} setIsNext={setIsNext} moduleOption={readerModuleOption} outputOption={outputOption} inputOption={inputOption} handleClick={handleClick} />
         }
 
       ] : [],

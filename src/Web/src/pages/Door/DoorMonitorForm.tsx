@@ -27,7 +27,7 @@ const DoorMonitorForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
   setIsNext
 }) => {
 
-  const isFinished = dto.sensor?.slotNo == undefined ;
+  const isFinished = dto.sensor?.slotNo == undefined || dto.sensor?.slotNo == -1;
       const isReadOnly = type == FormType.INFO;
       const isModuleSelected = dto.sensor?.deviceModule.guid  == "" || dto.sensor?.deviceModule  == undefined;
 
@@ -67,10 +67,11 @@ const DoorMonitorForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
         <Label htmlFor="sensor.module">Module</Label>
         <Select
         isString={true}
-          disabled={type == FormType.INFO}
+          disabled={isReadOnly || dto.device.guid == ""}
+          placeholder="Not set"
+          disabledMessage="Please select device"
           name="sensor.module"
           options={moduleOption}
-          disabledMessage="Not set"
           onChange={(e) => {
              setDto((prev) => ({
               ...prev,
@@ -127,7 +128,8 @@ const DoorMonitorForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
       <FormField>
         <Label htmlFor="sensor.mode">Input Mode</Label>
         <Select
-          disabled={type == FormType.INFO}
+          disabled={isReadOnly || dto.sensor?.deviceModule.guid == "" || dto.sensor?.deviceModule  == undefined}
+          disabledMessage="Please select module"
           name="sensor.mode"
          options={[
             {
@@ -171,7 +173,7 @@ const DoorMonitorForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
        <FormField>
         <Label htmlFor="sensor.debounce">Debounce</Label>
         <Input 
-        disabled={isReadOnly}
+         disabled={isReadOnly || dto.sensor?.deviceModule.guid == "" || dto.sensor?.deviceModule  == undefined}
         type="number" min="0" max="15" 
         value={ (dto.sensor?.metadata as AeroSensorMetadata)?.debounce ?? 0}
         onChange={(e) => 
@@ -194,7 +196,7 @@ const DoorMonitorForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
        <FormField>
         <Label htmlFor="sensor.holdTime">Hold Time</Label>
         <Input 
-        disabled={isReadOnly}
+         disabled={isReadOnly || dto.sensor?.deviceModule.guid == "" || dto.sensor?.deviceModule  == undefined}
         type="number" min="2" max="15" 
         defaultValue={2}
         value={ (dto.sensor?.metadata as AeroSensorMetadata)?.holdTime ?? 2}
@@ -218,7 +220,7 @@ const DoorMonitorForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
        <FormField>
         <Label htmlFor="sensor.holdTime">Dc Held</Label>
         <Input 
-        disabled={isReadOnly}
+        disabled={isReadOnly || dto.sensor?.deviceModule.guid == "" || dto.sensor?.deviceModule  == undefined}
         type="number" min="1" max="32767" 
         value={ (dto.sensor?.metadata as AeroSensorMetadata)?.dcHeld ?? 1}
         onChange={(e) => 
@@ -241,7 +243,7 @@ const DoorMonitorForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
        <FormField>
         <Label htmlFor="sensor.holdTime">Dc Held (ADA)</Label>
         <Input 
-        disabled={isReadOnly}
+        disabled={isReadOnly || dto.sensor?.deviceModule.guid == "" || dto.sensor?.deviceModule  == undefined}
         type="number" min="0" max="32767" 
         value={ (dto.sensor?.metadata as AeroSensorMetadata)?.dcHeldADA ?? 0}
         onChange={(e) => 

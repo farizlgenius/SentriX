@@ -37,10 +37,8 @@ const DoorFirstRexOutForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraP
 }) => {
   const { locationGuid } = useLocation();
   const isFinishedFirst = dto.rexes.length > 0 && (dto.rexes[0].slotNo != -1);
-  const isFinishedSecond = dto.rexes.length > 1 && (dto.rexes[1].slotNo != -1);
   const isReadOnly = type == FormType.INFO;
-  const isModuleSelectedFirst = dto.rexes.length > 0 && dto.rexes[0].deviceModule.guid == "";
-  const isModuleSelectedSecond = dto.rexes.length > 1 && dto.rexes[1].deviceModule.guid == "";
+  const isModuleSelectedFirst = dto.rexes.length == 0 || dto.rexes[0].deviceModule.guid == "";
   useEffect(() => {
     if (setIsNext) {
       let isValid = false;
@@ -248,8 +246,10 @@ const DoorFirstRexOutForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraP
           <Label htmlFor="rex0.MaskTimeZone">Mask Time (Optional)</Label>
           <Select
             isString={true}
-            disabled={isReadOnly}
+            disabled={isReadOnly || dto.rexes[0]?.deviceModule.guid == "" || dto.rexes[0]?.deviceModule.guid == undefined}
             name="rex0.MaskTimeZone"
+            disabledMessage="Please select module"
+            placeholder="Not set"
             options={timeOption}
             onChange={(e) =>
               setDto((prev) => ({

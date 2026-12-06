@@ -13,6 +13,8 @@ public sealed class Buzzer : BaseEntity
   public Door door { get; set; } = default!;
   public int device_module_id { get; set; }
   public DeviceModule device_module { get; set; } = default!;
+  public int timezone_id {get; set; }
+  public TimeZone timezone {get; set;} = default!;
   public Buzzer() { }
   public Buzzer(
   Domain.Entities.Buzzer d
@@ -21,5 +23,6 @@ public sealed class Buzzer : BaseEntity
     slot_no = d.SlotNo;
     metadata = d.Metadata;
     device_module_id = d.DeviceModuleId;
+    timezone_id = d.TimeZoneId;
   }
 }

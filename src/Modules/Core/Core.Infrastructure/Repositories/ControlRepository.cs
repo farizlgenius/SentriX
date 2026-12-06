@@ -38,11 +38,17 @@ public sealed class ControlRepository(CoreDbContext context) : BaseRepository<Pe
 
       public async Task<short> GetFreeExeternalIdByMacAsync(string mac,int max, IEnumerable<short>? exception = null, CancellationToken ct = default)
       {
-            var existingIds = await Context.Outputs
+            var outputIds = Context.Outputs
                   .AsNoTracking()
                   .Where(x => x.device_module.device.mac == mac)
-                  .Select(x => x.external_id!.Value)
-                  .ToArrayAsync(ct);
+                  .Select(x => x.external_id!.Value);
+
+            var buzzerIds = Context.Buzzers
+                  .AsNoTracking()
+                  .Where(x => x.device_module.device.mac == mac)
+                  .Select(x => x.external_id!.Value);
+
+            var existingIds = await outputIds.Union(buzzerIds).ToListAsync(ct);
 
             var existIdsHash = existingIds.ToHashSet();
 

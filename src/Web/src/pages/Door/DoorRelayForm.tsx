@@ -66,9 +66,10 @@ handleClick,
         <Label htmlFor="relay.module">Relay - Module</Label>
         <Select
           isString={true}
-          disabled={type == FormType.INFO}
-          name="relay.module"
+          disabled={isReadOnly || dto.device.guid == ""}
           placeholder="Not set"
+          name="relay.module"
+          disabledMessage="Please select device"
           options={moduleOption}
           onChange={(e) => {
             console.log(e.target.value)

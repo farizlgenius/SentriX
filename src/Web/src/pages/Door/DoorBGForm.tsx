@@ -25,7 +25,7 @@ const DoorBGForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>> = 
   moduleOption,
   handleClick
 }) => {
-  const isFinished = dto.bg?.slotNo == undefined;
+  const isFinished = dto.bg?.slotNo == undefined || dto.bg?.slotNo == -1;
   const isReadOnly = type == FormType.INFO;
   const isModuleSelected = dto.bg?.deviceModule.guid == "" || dto.bg?.deviceModule == undefined;
 
@@ -35,9 +35,10 @@ const DoorBGForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>> = 
         <Label htmlFor="bg.module">Break Glass Module</Label>
         <Select
           isString={true}
-          disabled={type == FormType.INFO}
+          disabled={isReadOnly || dto.device.guid == ""}
           name="bg.module"
-          disabledMessage="Not set"
+          placeholder="Not set"
+          disabledMessage="Please select device"
           options={moduleOption}
           onChange={(e) => {
             setDto((prev) => ({
@@ -100,7 +101,8 @@ const DoorBGForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>> = 
       <FormField>
         <Label htmlFor="bg.mode">Input Mode</Label>
         <Select
-          disabled={type == FormType.INFO}
+          disabled={isReadOnly || dto.bg?.deviceModule.guid == "" || dto.bg?.deviceModule == undefined}
+          disabledMessage="Please select module"
           name="bg.mode"
           options={[
             {
@@ -144,9 +146,10 @@ const DoorBGForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>> = 
       <FormField>
         <Label htmlFor="sensor.debounce">Debounce</Label>
         <Input
-          disabled={isReadOnly}
+          disabled={isReadOnly || dto.bg?.deviceModule.guid == "" || dto.bg?.deviceModule == undefined}
           type="number" min="0" max="15"
-          value={(dto.bg?.metadata as AeroBgMetadata)?.debounce ?? ""}
+          defaultValue={4}
+          value={(dto.bg?.metadata as AeroBgMetadata)?.debounce ?? 4}
           onChange={(e) =>
             setDto(prev => ({
               ...prev,
@@ -167,10 +170,10 @@ const DoorBGForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>> = 
       <FormField>
         <Label htmlFor="sensor.holdTime">Hold Time</Label>
         <Input
-          disabled={isReadOnly}
+          disabled={isReadOnly || dto.bg?.deviceModule.guid == "" || dto.bg?.deviceModule == undefined}
           type="number" min="2" max="15"
           defaultValue={2}
-          value={(dto.bg?.metadata as AeroBgMetadata)?.holdTime ?? ""}
+          value={(dto.bg?.metadata as AeroBgMetadata)?.holdTime ?? 2}
           onChange={(e) =>
             setDto(prev => ({
               ...prev,

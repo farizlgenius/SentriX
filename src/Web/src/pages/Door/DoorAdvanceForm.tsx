@@ -16,7 +16,7 @@ import { Vendor } from "../../enum/Vendor";
 
 type ExtraProps = {
       moduleOption: Options[]
-      intputOption:Options[]
+      inputOption:Options[]
       outputOption:Options[]
 };
 
@@ -28,7 +28,7 @@ const DoorAdvanceForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
       setDto,
       setIsNext,
       moduleOption,
-      intputOption,
+      inputOption,
       outputOption
 }) => {
       const isReadOnly = type == FormType.INFO;
@@ -50,7 +50,7 @@ const DoorAdvanceForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
                   <FormField>
                         <Label>Default Mode</Label>
                         <Select
-                              disabled={isReadOnly}
+                              disabled={isReadOnly || dto.device.guid == ""}
                               name="default"
                               options={
                                     [
@@ -102,7 +102,7 @@ const DoorAdvanceForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
                   <FormField>
                         <Label>Offline Mode</Label>
                         <Select
-                              disabled={isReadOnly}
+                              disabled={isReadOnly || dto.device.guid == ""}
                               name="offline"
                               options={
                                     [
@@ -154,7 +154,7 @@ const DoorAdvanceForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
                   <FormField>
                         <Label>LED Mode</Label>
                         <Select
-                              disabled={isReadOnly}
+                              disabled={isReadOnly || dto.device.guid == ""}
                               name="led"
                               options={
                                     [
@@ -194,7 +194,7 @@ const DoorAdvanceForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
                   <FormField>
                         <Label>Extended Feature</Label>
                         <Select
-                              disabled={isReadOnly}
+                              disabled={isReadOnly || dto.device.guid == ""}
                               name="extend"
                               options={
                                     [
@@ -256,6 +256,7 @@ const DoorAdvanceForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
                   <FormField className="col-span-2">
                         <div className="grid grid-cols-2 gap-5">
                               <Switch label={"Double Swipe Trigger"}
+                                    disabled={isReadOnly || dto.device.guid == ""}
                                     onChange={(checked) => {
                                           setDto((prev) => ({
                                                 ...prev,
@@ -268,6 +269,7 @@ const DoorAdvanceForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
                                     defaultChecked={(dto.metadata as AeroDoorMetadata).doubleCard ?? false}
                               />
                               <Switch label={"Elevator Floor Select"}
+                              disabled={isReadOnly || dto.device.guid == ""}
                                     onChange={(checked) => {
                                           setDto((prev) => ({
                                                 ...prev,
@@ -280,6 +282,7 @@ const DoorAdvanceForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
                                     defaultChecked={(dto.metadata as AeroDoorMetadata).outputSelectionTracking ?? false}
                               />
                               <Switch label={"Locked mode override"}
+                              disabled={isReadOnly || dto.device.guid == ""}
                                     onChange={(checked) => {
                                           setDto((prev) => ({
                                                 ...prev,
@@ -292,6 +295,7 @@ const DoorAdvanceForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
                                     defaultChecked={(dto.metadata as AeroDoorMetadata).lockedOverrid ?? false}
                               />
                               <Switch label={"Decrease Use Limit"}
+                              disabled={isReadOnly || dto.device.guid == ""}
                                     onChange={(checked) => {
                                           setDto((prev) => ({
                                                 ...prev,
@@ -304,6 +308,7 @@ const DoorAdvanceForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
                                     defaultChecked={(dto.metadata as AeroDoorMetadata).decreaseUseLimit ?? false}
                               />
                               <Switch label={"Require 1 Use Limit"}
+                              disabled={isReadOnly || dto.device.guid == ""}
                                     onChange={(checked) => {
                                           setDto((prev) => ({
                                                 ...prev,
@@ -316,6 +321,7 @@ const DoorAdvanceForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
                                     defaultChecked={(dto.metadata as AeroDoorMetadata).requireUseLimit ?? false}
                               />
                               <Switch label={"Denied Duress"}
+                              disabled={isReadOnly || dto.device.guid == ""}
                                     onChange={(checked) => {
                                           setDto((prev) => ({
                                                 ...prev,
@@ -328,6 +334,7 @@ const DoorAdvanceForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
                                     defaultChecked={(dto.metadata as AeroDoorMetadata).deniedDuress ?? false}
                               />
                               <Switch label={"Quiet REX"}
+                              disabled={isReadOnly || dto.device.guid == ""}
                                     onChange={(checked) => {
                                           setDto((prev) => ({
                                                 ...prev,
@@ -340,6 +347,7 @@ const DoorAdvanceForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
                                     defaultChecked={(dto.metadata as AeroDoorMetadata).quietRex ?? false}
                               />
                               <Switch label={"Filter Status"}
+                              disabled={isReadOnly || dto.device.guid == ""}
                                     onChange={(checked) => {
                                           setDto((prev) => ({
                                                 ...prev,
@@ -352,6 +360,7 @@ const DoorAdvanceForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
                                     defaultChecked={(dto.metadata as AeroDoorMetadata).filterStatus ?? false}
                               />
                               <Switch label={"Double Card Access"}
+                              disabled={isReadOnly || dto.device.guid == ""}
                                     onChange={(checked) => {
                                           setDto((prev) => ({
                                                 ...prev,
@@ -364,6 +373,7 @@ const DoorAdvanceForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
                                     defaultChecked={(dto.metadata as AeroDoorMetadata).doubleCardAccess ?? false}
                               />
                               <Switch label={"Host Permission"}
+                              disabled={isReadOnly || dto.device.guid == ""}
                                     onChange={(checked) => {
                                           setDto((prev) => ({
                                                 ...prev,
@@ -376,6 +386,7 @@ const DoorAdvanceForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
                                     defaultChecked={(dto.metadata as AeroDoorMetadata).hostPermission ?? false}
                               />
                               <Switch label={"Host Offline Grant"}
+                              disabled={isReadOnly || dto.device.guid == ""}
                                     onChange={(checked) => {
                                           setDto((prev) => ({
                                                 ...prev,
@@ -389,6 +400,7 @@ const DoorAdvanceForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
                               />
                               <div className="flex gap-5">
                                     <Switch label={"Follower Relay"}
+                                    disabled={isReadOnly || dto.device.guid == ""}
                                           onChange={(checked) => {
                                                 setFollowRelay(checked)
                                           }}
@@ -404,15 +416,15 @@ const DoorAdvanceForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
                                     <>
                                           <FormField>
                                                 <Label>Slot No</Label>
-                                                <Input isReadOnly value={dto.followerRelay?.slotNo} />
+                                                <Input disabled={isReadOnly || dto.device.guid == ""} value={dto.followerRelay?.slotNo} />
                                           </FormField>
                                           <FormField>
                                                 <Label>Pulse</Label>
-                                                <Input type="number" />
+                                                <Input type="number" disabled={isReadOnly || dto.device.guid == ""} />
                                           </FormField>
                                           <FormField>
                                                 <Label>Delay</Label>
-                                                <Input type="number" />
+                                                <Input type="number" disabled={isReadOnly || dto.device.guid == ""} />
                                           </FormField>
                                     </>
 
@@ -432,6 +444,7 @@ const DoorAdvanceForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
                                                       options={moduleOption}
                                                       placeholder="Select Option"
                                                       onChange={(e) => {
+                                                            handleChange(e)
                                                             setDto(prev => ({
                                                                   ...prev,
                                                                   interiorPushButton: prev.interiorPushButton == null ? null : {
@@ -451,7 +464,7 @@ const DoorAdvanceForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
                                                       isString={true}
                                                       disabled={isReadOnly}
                                                       name="interiorPushButton.slotNo"
-                                                      options={outputOption}
+                                                      options={inputOption}
                                                       placeholder="Select Option"
                                                       onChange={(e) => {
                                                             setDto(prev => ({
@@ -509,6 +522,7 @@ const DoorAdvanceForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
                                                       options={outputOption}
                                                       placeholder="Select Option"
                                                       onChange={(e) => {
+                                                            
                                                             setDto(prev => ({
                                                                   ...prev,
                                                                   interiorPushOutputButton: prev.interiorPushOutputButton == null ? null : {

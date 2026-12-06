@@ -44,7 +44,6 @@ public interface IBaseRepository<TEntity,TDomain,TDto> where TEntity : IBaseEnti
       Task<bool> IsAnyByNameAndLocationIdExceptCurrentAsync(string name,Guid guid,int locationId,CancellationToken ct = default);
       Task<bool> IsAnyByNameAndLocationIdAsync(string name,int id,CancellationToken ct = default);
       Task<IEnumerable<(int id,short externalId)>> GetIdsAndExternalIdsByRangeGuidAsync(IEnumerable<Guid> guids,CancellationToken ct = default);
-
       
       
 }

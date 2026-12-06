@@ -21,6 +21,14 @@ public sealed class TimeRepository(CoreDbContext context) : BaseRepository<Persi
 ), ITimeRepository
 {
 
+  public async Task<Dictionary<Guid, (int id, short externalId)>> GetTimeIdsAndExternalIdMapGuidsByGuidsAsync(IEnumerable<Guid> guids, CancellationToken ct = default)
+      {
+            return await Context.TimeZones
+                  .AsNoTracking()
+                  .Where(x => guids.Contains(x.guid))
+                  .ToDictionaryAsync(x => x.guid, x => (x.id, x.external_id ?? -1), ct);
+      }
+
 
   public async Task<Components> GetComponentsAsync(Guid locationGuid, DateTime syncedAt, CancellationToken ct = default)
   {

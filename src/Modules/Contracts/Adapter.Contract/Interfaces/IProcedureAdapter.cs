@@ -4,6 +4,23 @@ namespace Adapter.Contract.Interfaces;
 
 public interface IProcedureAdapter
 {
+     Task AddBuzzerOnAsync(
+          string mac,
+          string ip,
+          short deivceId,
+          short procId,
+          short componentExternalId,
+          CancellationToken ct = default
+     );
+
+     Task AddBuzzerOffAsync(
+          string mac,
+          string ip,
+          short deivceId,
+          short procId,
+          short componentExternalId,
+          CancellationToken ct = default
+     );
      Task AddProcedureAsync(
           string mac, 
           string ip,
