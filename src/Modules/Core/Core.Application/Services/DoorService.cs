@@ -69,25 +69,6 @@ public sealed class DoorService(
     // Actually it need to check that 
     var dev = await device.GetCommandDetailAsync(dto.Device.Guid, ct);
 
-    // foreach (var reader in dto.Readers)
-    // {
-    //   if (!await module.IsAnyGuidAsync(reader.DeviceModule.Guid ?? Guid.Empty, ct))
-    //     throw new NotFoundException(EntityType.DEVICE_MODULE.ToString(), reader.DeviceModule.Guid.ToString() ?? "Unknown");
-    // }
-
-    //var readerMapModuleId = await module.GetDeviceModuleIdsMapGuidsByGuidsAsync(dto.Readers.Select(x => x.DeviceModule.Guid ?? Guid.Empty), ct);
-
-    //var sensorMapModuleId = dto.Sensor == null ? 0 : await module.GetIdByGuidAsync(dto.Sensor.DeviceModule.Guid ?? Guid.Empty, ct);
-
-    //var relayMapModuleId = dto.Relay == null ? 0 : await module.GetIdByGuidAsync(dto.Relay.DeviceModule.Guid ?? Guid.Empty, ct);
-    //var buzzerMapModuleId = dto.Buzzer == null ? (-1,(short)-1) : await module.GetIdAndExternalIdByGuidAsync(dto.Buzzer.DeviceModule.Guid ?? Guid.Empty, ct);
-    //var rexMapModuleId = await module.GetDeviceModuleIdsMapGuidsByGuidsAsync(dto.Rexes.Select(x => x.DeviceModule.Guid ?? Guid.Empty), ct);
-    //var bgMapModuleId = dto.Bg == null ? (-1,(short)-1) : await module.GetIdAndExternalIdByGuidAsync(dto.Bg.DeviceModule.Guid ?? Guid.Empty, ct);
-    //var interiorPushButtonModuleId = dto.InteriorPushButton == null ? (-1,(short)-1) : await module.GetIdAndExternalIdByGuidAsync(dto.InteriorPushButton.DeviceModule.Guid ?? Guid.Empty,ct);
-    //var interiorPushButtonOutputModuleId = dto.InteriorPushButtonOutput == null ? (-1,(short)-1) : await module.GetIdAndExternalIdByGuidAsync(dto.InteriorPushButtonOutput.DeviceModule.Guid ?? Guid.Empty,ct);
-
-    //var buzzerTimeZoneMapId = dto.Buzzer == null ? (-1,(short)-1) : await time.GetIdAndExternalIdByGuidAsync(dto.Buzzer.TimeZone.Guid ?? Guid.Empty,ct);
-    //var rexTimeZoneMapId = await time.GetTimeIdsAndExternalIdMapGuidsByGuidsAsync(dto.Rexes.Where(x => x.TimeZone != null).Select(x => x.TimeZone!.Guid ?? Guid.Empty), ct);
 
     if (await repo.IsAnyByNameAndLocationGuidAsync(dto.Name, dto.Location.Guid ?? Guid.Empty, ct))
       throw new DuplicateException(nameof(dto.Name), dto.Name);
@@ -104,12 +85,21 @@ public sealed class DoorService(
       doorExternalIds.Add(doorId2);
     }
 
-    short BuzzerExternalId = 0;
-    short BgExternalId = 0;
+    short BuzzerExternalId = -1;
+    short BuzzerOnTriggerExternalId = -1;
+    short BuzzerOnProcedureExternalId = -1;
+    short BuzzerOffTriggerExternalId = -1;
+    short BuzzerOffProcedureExternalId = -1;
+    short BgExternalId = -1;
 
     if (dto.Buzzer != null)
     {
       BuzzerExternalId = await output.GetFreeExeternalIdByMacAsync(dev.DeviceMac, 100, [], ct);
+      BuzzerOnProcedureExternalId = await proc.GetFreeExternalIdByDeviceMacAsync(dev.DeviceMac,100,[],ct);
+      BuzzerOffProcedureExternalId = await proc.GetFreeExternalIdByDeviceMacAsync(dev.DeviceMac,100,[BuzzerOnProcedureExternalId],ct);
+
+      BuzzerOnTriggerExternalId = await trig.GetFreeExternalIdByDeviceMacAsync(dev.DeviceMac,100,[],ct);
+      BuzzerOffTriggerExternalId = await trig.GetFreeExternalIdByDeviceMacAsync(dev.DeviceMac,100,[BuzzerOnTriggerExternalId],ct);
     }
 
     if (dto.Bg != null)
@@ -148,7 +138,11 @@ public sealed class DoorService(
           dto.Buzzer.SlotNo,
           dto.Buzzer.Metadata,
           dto.Buzzer.DeviceModule.Guid == null || dto.Buzzer.DeviceModule == null ? throw new BadRequestException($"Device module GUID is required for buzzer") : deviceModules[dto.Buzzer.DeviceModule.Guid ?? Guid.Empty].id,
-          timeZones[dto.Buzzer.TimeZone.Guid ?? Guid.Empty].id,
+          dto.Buzzer.TimeZone.Guid == null || dto.Buzzer.TimeZone == null ? throw new BadRequestException($"Timezone GUID is required for buzzer") : timeZones[dto.Buzzer.TimeZone.Guid ?? Guid.Empty].id,
+          BuzzerOffProcedureExternalId,
+          BuzzerOnProcedureExternalId,
+          BuzzerOffTriggerExternalId,
+          BuzzerOnTriggerExternalId,
           BuzzerExternalId
         ),
         [.. dto.Rexes.Select(x => new Rex(
@@ -272,10 +266,10 @@ public sealed class DoorService(
       ct
     );
 
+
         // Add Break 
     if (d.BG != null)
     {
-
       await adapter.GetAdapter(dev.Vendor).Input.MonitorPointAsync(
         dev.DeviceMac,
         dev.DeviceIp,
@@ -288,106 +282,90 @@ public sealed class DoorService(
       );
     }
 
-    // Add Door
-    await repo.AddAsync(d, ct);
-
-    var doorId = await repo.GetIdByGuidAsync(d.Guid, ct);
-
     // Add Buzzer
     if (d.Buzzer != null && dev.Vendor == Vendor.aero)
     {
-      var (id, externalId) = await repo.GetIdAndExternalIdByGuidAsync(d.Guid, ct);
-      
-      var procId1 = await proc.GetFreeExternalIdByDeviceMacAsync(dev.DeviceMac,100,[],ct);
-      var procId2 = await proc.GetFreeExternalIdByDeviceMacAsync(dev.DeviceMac,100,[procId1],ct);
+      // Procedure p1 = new(
+      //   $"{dto.Name} - Buzzer On",
+      //   dev.DeviceId,
+      //   dev.LocationId ?? 1,
+      //   [
+      //     new Domain.Entities.Action(
+      //     $"{dto.Name} - Buzzer On",
+      //     ActionType.ControlPointCommand,
+      //     dev.DeviceId,
+      //     dev.LocationId ?? 1,
+      //     1,
+      //     [(id,externalId)],
+      //     "{\"command\":2,\"onTime\":1,\"offTime\":0,\"repeat\":0}"
+      //     )
+      //   ],
+      //   procId1
+      // );
 
-      var trigId1 = await proc.GetFreeExternalIdByDeviceMacAsync(dev.DeviceMac,100,[],ct);
-      var trigId2 = await proc.GetFreeExternalIdByDeviceMacAsync(dev.DeviceMac,100,[trigId1],ct);
+      // Procedure p2 = new(
+      //   $"{dto.Name} - Buzzer Off",
+      //   dev.DeviceId,
+      //   dev.LocationId ?? 1,
+      //   [
+      //     new Domain.Entities.Action(
+      //     $"{dto.Name} - Buzzer Off",
+      //     ActionType.ControlPointCommand,
+      //     dev.DeviceId,
+      //     dev.LocationId ?? 1,
+      //     1,
+      //     [(id,externalId)],
+      //     "{\"command\":1,\"onTime\":1,\"offTime\":0,\"repeat\":0}"
+      //     )
+      //   ],
+      //   procId2
+      // );
 
+      // Trigger t1 = new(
+      //   $"{dto.Name} - Buzzer On",
+      //   dev.DeviceId,
+      //   p1,
+      //   TriggerCommand.EXE_ACTION_PREFIX_256,
+      //   12,
+      //   9,
+      //   [82],
+      //   [5],
+      //   dto.Buzzer == null || dto.Buzzer.TimeZone.Guid == null || dto.Buzzer.TimeZone == null ? throw new BadRequestException($"Time zone GUID is required for buzzer") : timeZones[dto.Buzzer.TimeZone.Guid ?? Guid.Empty].externalId,
+      //   trigId1,
+      //   null,
+      //   null,
+      //   null,
+      //   null,
+      //   null,
+      //   null,
+      //   null,
+      //   null,
+      //   null,
+      //   null
+      // );
 
-      Procedure p1 = new(
-        $"{dto.Name} - Buzzer On",
-        dev.DeviceId,
-        dev.LocationId ?? 1,
-        [
-          new Domain.Entities.Action(
-          $"{dto.Name} - Buzzer On",
-          ActionType.ControlPointCommand,
-          dev.DeviceId,
-          dev.LocationId ?? 1,
-          1,
-          [(id,externalId)],
-          "{\"command\":2,\"onTime\":1,\"offTime\":0,\"repeat\":0}"
-          )
-        ],
-        procId1
-      );
-
-      Procedure p2 = new(
-        $"{dto.Name} - Buzzer Off",
-        dev.DeviceId,
-        dev.LocationId ?? 1,
-        [
-          new Domain.Entities.Action(
-          $"{dto.Name} - Buzzer Off",
-          ActionType.ControlPointCommand,
-          dev.DeviceId,
-          dev.LocationId ?? 1,
-          1,
-          [(id,externalId)],
-          "{\"command\":1,\"onTime\":1,\"offTime\":0,\"repeat\":0}"
-          )
-        ],
-        procId2
-      );
-
-      Trigger t1 = new(
-        $"{dto.Name} - Buzzer On",
-        dev.DeviceId,
-        procId1,
-        TriggerCommand.EXE_ACTION_PREFIX_256,
-        12,
-        9,
-        [82],
-        [5],
-        dto.Buzzer == null || dto.Buzzer.TimeZone.Guid == null || dto.Buzzer.TimeZone == null ? throw new BadRequestException($"Time zone GUID is required for buzzer") : timeZones[dto.Buzzer.TimeZone.Guid ?? Guid.Empty].externalId,
-        doorId1,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        doorId,
-        null,
-        null,
-        null
-      );
-
-      Trigger t2 = new(
-        $"{dto.Name} - Buzzer Off",
-        dev.DeviceId,
-        procId2,
-        TriggerCommand.EXE_ACTION_PREFIX_256,
-        12,
-        9,
-        [81],
-        [4],
-        dto.Buzzer == null || dto.Buzzer.TimeZone.Guid == null || dto.Buzzer.TimeZone == null ? throw new BadRequestException($"Time zone GUID is required for buzzer") : timeZones[dto.Buzzer.TimeZone.Guid ?? Guid.Empty].externalId,
-        doorId1,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        doorId,
-        null,
-        null,
-        null
-      );
+      // Trigger t2 = new(
+      //   $"{dto.Name} - Buzzer Off",
+      //   dev.DeviceId,
+      //   p2,
+      //   TriggerCommand.EXE_ACTION_PREFIX_256,
+      //   12,
+      //   9,
+      //   [81],
+      //   [4],
+      //   dto.Buzzer == null || dto.Buzzer.TimeZone.Guid == null || dto.Buzzer.TimeZone == null ? throw new BadRequestException($"Time zone GUID is required for buzzer") : timeZones[dto.Buzzer.TimeZone.Guid ?? Guid.Empty].externalId,
+      //   trigId2,
+      //   null,
+      //   null,
+      //   null,
+      //   null,
+      //   null,
+      //   null,
+      //   null,
+      //   null,
+      //   null,
+      //   null
+      // );
 
       await adapter.GetAdapter(dev.Vendor).Output.CreateControlPointAsync(
         dev.DeviceMac,
@@ -406,26 +384,13 @@ public sealed class DoorService(
         dev.DeviceMac,
         dev.DeviceIp,
         dev.DeviceExternalId,
-        p1.ExternalId ?? -1,
-        p1.Actions.Select(x => (x.Type,x.Metadata,x.ExternalId,x.Sequence)),
-        ct
-      );
-
-  
-      await adapter.GetAdapter(dev.Vendor).Trigger.AddTriggerAsync(
-        dev.DeviceMac,
-        dev.DeviceIp,
-        dev.DeviceExternalId,
-        t1.ExternalId ?? -1,
-        t1.Command,
-        p1.ExternalId ?? -1,
-        11,
-        doorId1,
-        9,
-        [4], //3
-        dto.Buzzer == null || dto.Buzzer.TimeZone.Guid == null || dto.Buzzer.TimeZone == null ? throw new BadRequestException($"Time zone GUID is required for buzzer") : timeZones[dto.Buzzer.TimeZone.Guid ?? Guid.Empty].externalId,
-        [],
-        [5],
+        d.Buzzer.BuzzerOnProcedureExternalId,
+        [(
+          ActionType.ControlPointCommand,
+          "{\"command\":2,\"onTime\":1,\"offTime\":0,\"repeat\":0}",
+          d.Buzzer.ExternalId,
+          1
+        )],
         ct
       );
 
@@ -434,36 +399,58 @@ public sealed class DoorService(
         dev.DeviceMac,
         dev.DeviceIp,
         dev.DeviceExternalId,
-        p2.ExternalId ?? -1,
-        p2.Actions.Select(x => (x.Type,x.Metadata,x.ExternalId,x.Sequence)),
+        d.Buzzer.BuzzerOnProcedureExternalId,
+        [(
+          ActionType.ControlPointCommand,
+          "{\"command\":1,\"onTime\":1,\"offTime\":0,\"repeat\":0}",
+          d.Buzzer.ExternalId,
+          1
+        )],
+        ct
+      );
+
+
+      // Buzzer On
+  
+      await adapter.GetAdapter(dev.Vendor).Trigger.AddTriggerAsync(
+        dev.DeviceMac,
+        dev.DeviceIp,
+        dev.DeviceExternalId,
+        BuzzerOnTriggerExternalId,
+        TriggerCommand.EXE_ACTION_PREFIX_256,
+        BuzzerOnProcedureExternalId,
+        11,
+        d.ExternalId ?? -1,
+        9,
+        [4],
+        timeZones[dto.Buzzer.TimeZone.Guid ?? Guid.Empty].externalId,
+        [],
+        [5],
         ct
       );
 
       // Buzzer off
 
       await adapter.GetAdapter(dev.Vendor).Trigger.AddTriggerAsync(
-        dev.DeviceMac,
+         dev.DeviceMac,
         dev.DeviceIp,
         dev.DeviceExternalId,
-        t2.ExternalId ?? -1,
-        t2.Command,
-        p2.ExternalId ?? -1,
+        BuzzerOffTriggerExternalId,
+        TriggerCommand.EXE_ACTION_PREFIX_256,
+        BuzzerOffProcedureExternalId,
         11,
-        doorId1,
+        d.ExternalId ?? -1,
         9,
-        [4], //3
-        dto.Buzzer == null || dto.Buzzer.TimeZone.Guid == null || dto.Buzzer.TimeZone == null ? throw new BadRequestException($"Time zone GUID is required for buzzer") : timeZones[dto.Buzzer.TimeZone.Guid ?? Guid.Empty].externalId,
+        [3],
+        timeZones[dto.Buzzer.TimeZone.Guid ?? Guid.Empty].externalId,
         [],
-        [5],
+        [],
         ct
       );
 
-      await trig.AddAsync(t1,ct);
-      await trig.AddAsync(t2,ct);
-      await proc.AddAsync(p1,ct);
-      await proc.AddAsync(p2,ct);
-
     }
+
+    await repo.AddAsync(d, ct);
 
     return d.Guid;
   }
@@ -480,6 +467,17 @@ public sealed class DoorService(
   {
     var door = await repo.GetAsync(guid,ct);
     var dev = await repo.GetCommandDetailAsync(guid,ct);
+
+    var allModuleGuids = door.Readers.Select(x => x.DeviceModule.Guid ?? Guid.Empty)
+      .Concat(door.Rexes.Select(x => x.DeviceModule.Guid ?? Guid.Empty))
+      .Concat(door.Sensor == null ? [] : new List<Guid> { door.Sensor.DeviceModule.Guid ?? Guid.Empty })
+      .Concat(door.Relay == null ? [] : new List<Guid> { door.Relay.DeviceModule.Guid ?? Guid.Empty })
+      .Concat(door.Buzzer == null ? [] : new List<Guid> { door.Buzzer.DeviceModule.Guid ?? Guid.Empty })
+      .Concat(door.Bg == null ? [] : new List<Guid> { door.Bg.DeviceModule.Guid ?? Guid.Empty })
+      .Concat(door.InteriorPushButton == null ? [] : new List<Guid> { door.InteriorPushButton.DeviceModule.Guid ?? Guid.Empty })
+      .Concat(door.InteriorPushButtonOutput == null ? [] : new List<Guid> { door.InteriorPushButtonOutput.DeviceModule.Guid ?? Guid.Empty }).Distinct();
+
+    var deviceModules = await module.GetIdAndExternalIdMapGuidByGuidRangeAsync(allModuleGuids, ct);
 
     // Check relation here 
     if (await repo.IsAnyRelatedEntitiesAsync(guid,ct))
@@ -498,18 +496,61 @@ public sealed class DoorService(
       ct);
 
 
-    // Delete Door
-
-    await repo.DeleteAsync(guid,ct);
-
     // Delete Output
 
     if(door.Buzzer != null)
-      await output.DeleteAsync(door.Buzzer.Guid!.Value,ct);
+    {
+      await adapter.GetAdapter(dev.Vendor).Output.DeleteControlPointAsync(
+        dev.DeviceMac,
+        dev.DeviceIp,
+        dev.DeviceExternalId,
+        (short)door.Buzzer.SlotNo,
+        door.Buzzer == null || door.Buzzer.Guid == null ? throw new BadRequestException("Buzzer GUID is required for buzzer") : await output.GetExternalIdByGuidAsync(door.Buzzer.Guid ?? Guid.Empty,ct),
+        ct
+      );
+
+
+    }
 
     // Delete Input
     if(door.Bg != null)
-      await input.DeleteAsync(door.Bg.Guid!.Value,ct);
+    {
+      var triggers = await trig.GetTriggerByDoorGuidAsync(door.Guid,ct);
+
+      await adapter.GetAdapter(dev.Vendor).Input.DeleteMonitorPointAsync(
+        dev.DeviceMac,
+        dev.DeviceIp,
+        dev.DeviceExternalId,
+        door.Bg == null || door.Bg.Guid == null ? throw new BadRequestException($"BG GUID is required for bg") : await input.GetExternalIdByGuidAsync(door.Bg.Guid ?? Guid.Empty, ct),
+        door.Bg.SlotNo,
+        door.Bg.Metadata,
+        ct
+      );
+
+      foreach(var trigg in triggers)
+      {
+        await adapter.GetAdapter(dev.Vendor).Trigger.DeleteTriggerAsync(
+        dev.DeviceMac,
+        dev.DeviceIp,
+        dev.DeviceExternalId,
+        await trig.GetExternalIdByGuidAsync(trigg.Guid,ct),
+        trigg.Command,
+        -1,
+        11,
+        9,
+        [],
+        1,
+        [],
+        [],
+        ct
+      );
+      }
+
+    }
+
+    // Delete Door
+
+    await repo.DeleteAsync(guid,ct);
 
     return true;
 
@@ -518,7 +559,7 @@ public sealed class DoorService(
   public async Task<IEnumerable<Guid>> DeleteListAsync(IEnumerable<Guid> guids, CancellationToken ct = default)
   {
     // Check if guids is empty 
-    if (guids.Count() == 0)
+    if (!guids.Any())
       throw new NotFoundException(EntityType.DOOR.ToString());
 
     foreach (var guid in guids)
@@ -528,11 +569,11 @@ public sealed class DoorService(
         throw new NotFoundException(EntityType.DOOR.ToString(), guid.ToString());
 
       // Check relate object here
-      if (await repo.IsAnyRelatedEntitiesAsync(guid))
+      if (await repo.IsAnyRelatedEntitiesAsync(guid,ct))
         throw new FoundRelateException();
     }
 
-    await repo.DeleteRangeAsync(guids);
+    await repo.DeleteRangeAsync(guids,ct);
 
     return guids;
   }
@@ -622,32 +663,21 @@ public sealed class DoorService(
 
     var dev = await device.GetCommandDetailAsync(dto.Guid,ct);
 
-    //var readerMapModuleId = await bus.QueryAsync(new DeviceModuleIdsMapGuidsByGuidsQuery(dto.Readers.Select(x => x.DeviceModuleGuid)));
-
-    // foreach (var reader in dto.Readers)
-    // {
-    //   if (!await repo.IsAnyGuidAsync(reader.DeviceModule.Guid ?? Guid.Empty, ct))
-    //     throw new NotFoundException(EntityType.DEVICE_MODULE.ToString(), reader.DeviceModule.Guid.ToString() ?? "Unknown");
-    // }
-
-    // var readerMapModuleId = await module.GetDeviceModuleIdsMapGuidsByGuidsAsync(dto.Readers.Select(x => x.DeviceModule.Guid ?? Guid.Empty), ct);
-
-    // var sensorMapModuleId = dto.Sensor == null ? 0 : await module.GetIdByGuidAsync(dto.Sensor.DeviceModule.Guid ?? Guid.Empty,ct);
-
-    // var relayMapModuleId = dto.Relay == null ? 0 : await module.GetIdByGuidAsync(dto.Relay.DeviceModule.Guid ?? Guid.Empty,ct);
-    // var buzzerMapModuleId = dto.Buzzer == null ? 0 : await module.GetIdByGuidAsync(dto.Buzzer.DeviceModule.Guid ?? Guid.Empty,ct);
-    // var rexMapModuleId = await module.GetDeviceModuleIdsMapGuidsByGuidsAsync(dto.Rexes.Select(x => x.DeviceModule.Guid ?? Guid.Empty), ct);
-    // var bgMapModuleId = dto.Bg == null ? 0 : await module.GetIdByGuidAsync(dto.Bg.DeviceModule.Guid ?? Guid.Empty,ct);
-    // var interiorPushButtonModuleId = dto.InteriorPushButton == null ? (-1,(short)-1) : await module.GetIdAndExternalIdByGuidAsync(dto.InteriorPushButton.DeviceModule.Guid ?? Guid.Empty,ct);
-    // var interiorPushButtonOutputModuleId = dto.InteriorPushButtonOutput == null ? (-1,(short)-1) : await module.GetIdAndExternalIdByGuidAsync(dto.InteriorPushButtonOutput.DeviceModule.Guid ?? Guid.Empty,ct);
-
-    
-    short BuzzerExternalId = 0;
-    short BgExternalId = 0;
+    short BuzzerExternalId = -1;
+    short BuzzerOnTriggerExternalId = -1;
+    short BuzzerOnProcedureExternalId = -1;
+    short BuzzerOffTriggerExternalId = -1;
+    short BuzzerOffProcedureExternalId = -1;
+    short BgExternalId = -1;
 
     if (dto.Buzzer != null)
     {
       BuzzerExternalId = await output.GetFreeExeternalIdByMacAsync(dev.DeviceMac, 100, [], ct);
+      BuzzerOnProcedureExternalId = await proc.GetFreeExternalIdByDeviceMacAsync(dev.DeviceMac,100,[],ct);
+      BuzzerOffProcedureExternalId = await proc.GetFreeExternalIdByDeviceMacAsync(dev.DeviceMac,100,[BuzzerOnProcedureExternalId],ct);
+
+      BuzzerOnTriggerExternalId = await trig.GetFreeExternalIdByDeviceMacAsync(dev.DeviceMac,100,[],ct);
+      BuzzerOffTriggerExternalId = await trig.GetFreeExternalIdByDeviceMacAsync(dev.DeviceMac,100,[BuzzerOnTriggerExternalId],ct);
     }
 
     if (dto.Bg != null)
@@ -689,6 +719,10 @@ public sealed class DoorService(
           dto.Buzzer.Metadata,
           dto.Buzzer.DeviceModule.Guid == null || dto.Buzzer.DeviceModule == null ? throw new BadRequestException($"Device module GUID is required for buzzer") : deviceModules[dto.Buzzer.DeviceModule.Guid ?? Guid.Empty].id,
           timeZones[dto.Buzzer.TimeZone.Guid ?? Guid.Empty].id,
+          BuzzerOffProcedureExternalId,
+          BuzzerOnProcedureExternalId,
+          BuzzerOffTriggerExternalId,
+          BuzzerOnTriggerExternalId,
           BuzzerExternalId
         ),
         [.. dto.Rexes.Select(x => new Rex(

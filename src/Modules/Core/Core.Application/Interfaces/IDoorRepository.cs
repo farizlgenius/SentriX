@@ -20,5 +20,6 @@ public interface IDoorRepository : IRepository<DoorDto, Door>
       Task UpdateAreaAndAntipassbackAsync(DoorAreaDto dto,int toArea,int fromArea,CancellationToken ct =default);
       Task<IEnumerable<OptionDto>> GetOptionByLocationAsync(Guid guid,CancellationToken ct = default);
       Task<IEnumerable<OptionDto>> GetOptionByDeviceAsync(Guid guid,CancellationToken ct = default);
+      Task AddAsync(Door domain,IEnumerable<Trigger> trigger,CancellationToken ct = default);
 
 }

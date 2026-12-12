@@ -37,6 +37,44 @@ public sealed class TriggerRepository(CoreDbContext context) : BaseRepository<Pe
       TriggerProjections.ToCommand
 ),ITriggerRepository
 {
+
+      public async Task<short> GetFreeExternalIdByDeviceMacAsync(string mac, int max, short[] exception, CancellationToken ct = default)
+      {
+            var existingIds = await Context.Triggers
+                  .AsNoTracking()
+                  .Where(x => x.device.mac == mac)
+                  .Select(x => x.external_id!.Value)
+                  .ToArrayAsync(ct);
+
+            var offBuzzerIds = await Context.Buzzers
+                  .AsNoTracking()
+                  .Where(x => x.device_module.device.mac == mac)
+                  .Select(x => x.buzzer_off_trigger_externalId)
+                  .ToArrayAsync(ct);
+
+            var onBuzzerIds = await Context.Buzzers
+                  .AsNoTracking()
+                  .Where(x => x.device_module.device.mac == mac)
+                  .Select(x => x.buzzer_on_trigger_externalId)
+                  .ToArrayAsync(ct);
+
+            
+
+            var existIdsHash = existingIds.Union(offBuzzerIds).Union(onBuzzerIds).ToHashSet();
+
+            if (exception != null)
+            {
+                  existIdsHash.UnionWith(exception);
+            }
+
+            for (short id = 1; id < max; id++)
+            {
+                  if (!existIdsHash.Contains(id))
+                        return id;
+            }
+
+            throw new ExceedException(EntityType.TRIGGER.ToString());
+      }
    
 
       public async Task<IEnumerable<OptionDto>> GetCodeAsync(Guid type, CancellationToken ct = default)
@@ -220,5 +258,14 @@ public sealed class TriggerRepository(CoreDbContext context) : BaseRepository<Pe
                               x.value
                         )
                   ).ToArrayAsync(ct);
+      }
+
+      public async Task<IEnumerable<TriggerDto>> GetTriggerByDoorGuidAsync(Guid guid, CancellationToken ct = default)
+      {
+            return await Context.Triggers
+                  .AsNoTracking()
+                  .Where(x => x.src_door != null && x.src_door.guid == guid)
+                  .Select(TriggerProjections.ToDto)
+                  .ToArrayAsync(ct);
       }
 }

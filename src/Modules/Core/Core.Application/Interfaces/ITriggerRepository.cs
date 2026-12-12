@@ -17,4 +17,7 @@ public interface ITriggerRepository : IRepository<TriggerDto,Trigger>
       Task<IEnumerable<(int id,short value)>> GetArgIdsAndVeluesByGuidsAsync(IEnumerable<Guid> guids,CancellationToken ct = default);
       Task<IEnumerable<(int id, short externald)>> GetTrigVarIdsAndExternalIdsByGuidsAndDeviceGuidAsync(IEnumerable<Guid> guids,Guid guid,CancellationToken ct = default);
       Task<(int id, short externaId)> GetTrigVarIdAndExternalIdByGuideAsync(Guid guid, CancellationToken ct = default);
+      Task<IEnumerable<TriggerDto>> GetTriggerByDoorGuidAsync(Guid guid,CancellationToken ct = default);
+      Task<short> GetFreeExternalIdByDeviceMacAsync(string mac, int max, short[] exception, CancellationToken ct = default);
+      
 }

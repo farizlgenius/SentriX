@@ -9,6 +9,7 @@ public sealed class Trigger : BaseDomain
       public EntityType SourceComponentType {get; private set; } = EntityType.DEVICE;
       public int DeviceId {get; private set; }
       public int ProcedureId {get; private set; }
+      public Domain.Entities.Procedure? Procedure {get; private set; }
       public int TriggerSourceId {get; private set; }
       public int TriggerTypeId {get; private set; }
       public IEnumerable<int> TriggerCodeIds {get; private set; }
@@ -82,6 +83,7 @@ public sealed class Trigger : BaseDomain
             int triggerTypeId,
             IEnumerable<int> triggerCodeIds,
             IEnumerable<int> triggerArgeIds,
+            int timezoneId,
             short externalId,
             int? firstTriggerVariableId=null,
             int? secondTriggerVariableId=null,
@@ -111,9 +113,104 @@ public sealed class Trigger : BaseDomain
             SrcTimeZoneId = srcTimeZoneId;
             SrcMonitorGroupId = srcMonitorGroupId;
             SrcAreaId = srcAreaId;
+            TimeZoneId = timezoneId;
             FirstTriggerVariavleId = firstTriggerVariableId;
             SecondTriggerVariavleId = secondTriggerVariableId;
             ThirdTriggerVariavleId = thirdTriggerVariableId;
             ForthTriggerVariavleId = forthTriggerVariableId;
       }
+
+      public Trigger(
+            string name,
+            int deviceId,
+            Procedure procedure,
+            TriggerCommand command,
+            int triggerSourceId,
+            int triggerTypeId,
+            IEnumerable<int> triggerCodeIds,
+            IEnumerable<int> triggerArgIds,
+            
+            int timezoneId,
+            short externalId,
+            int? firstTriggerVariableId=null,
+            int? secondTriggerVariableId=null,
+            int? thirdTriggerVariableId=null,
+            int? forthTriggerVariableId=null,
+            int? srcDeviceModuleId=null,
+            int? srcInputId=null,
+            int? srcOutputId=null,
+            int? srcTimeZoneId=null,
+            int? srcMonitorGroupId=null,
+            int? srcAreaId=null
+            ) : base(Guid.NewGuid(),externalId)
+      {
+            Name = name;
+            DeviceId = deviceId;
+            Procedure = procedure;
+            TriggerSourceId = triggerSourceId;
+            Command = command;
+            TriggerTypeId = triggerTypeId;
+            TriggerCodeIds = triggerCodeIds;
+            TriggerArgIds = triggerArgIds;
+            SrcDeviceModuleId = srcDeviceModuleId;
+            SrcInputId = srcInputId;
+            SrcOutputId = srcOutputId;
+            SrcTimeZoneId = srcTimeZoneId;
+            SrcMonitorGroupId = srcMonitorGroupId;
+            SrcAreaId = srcAreaId;
+            TimeZoneId = timezoneId;
+            FirstTriggerVariavleId = firstTriggerVariableId;
+            SecondTriggerVariavleId = secondTriggerVariableId;
+            ThirdTriggerVariavleId = thirdTriggerVariableId;
+            ForthTriggerVariavleId = forthTriggerVariableId;
+            
+      }
+
+      public Trigger(
+            Guid guid,
+            string name,
+            int deviceId,
+            Procedure procedure,
+            TriggerCommand command,
+            int triggerSourceId,
+            int triggerTypeId,
+            IEnumerable<int> triggerCodeIds,
+            IEnumerable<int> triggerArgeIds,
+            int timezoneId,
+            short externalId,
+            int? firstTriggerVariableId=null,
+            int? secondTriggerVariableId=null,
+            int? thirdTriggerVariableId=null,
+            int? forthTriggerVariableId=null,
+            int? srcDeviceModuleId=null,
+            int? srcInputId=null,
+            int? srcOutputId=null,
+            int? srcTimeZoneId=null,
+            int? srcMonitorGroupId=null,
+            int? srcAreaId=null
+            ) : base(guid,externalId)
+      {
+            Name = name;
+            DeviceId = deviceId;
+            Command = command;
+            Procedure = procedure;
+            TriggerSourceId = triggerSourceId;
+            TriggerTypeId = triggerTypeId;
+            TriggerCodeIds = triggerCodeIds;
+            TriggerArgIds = triggerArgeIds;
+            SrcDeviceModuleId = srcDeviceModuleId;
+            SrcInputId = srcInputId;
+            SrcOutputId = srcOutputId;
+            SrcTimeZoneId = srcTimeZoneId;
+            SrcMonitorGroupId = srcMonitorGroupId;
+            SrcAreaId = srcAreaId;
+            TimeZoneId = timezoneId;
+            FirstTriggerVariavleId = firstTriggerVariableId;
+            SecondTriggerVariavleId = secondTriggerVariableId;
+            ThirdTriggerVariavleId = thirdTriggerVariableId;
+            ForthTriggerVariavleId = forthTriggerVariableId;
+      }
+
+    
+    
 }

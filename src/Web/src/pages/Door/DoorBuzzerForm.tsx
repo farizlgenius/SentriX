@@ -9,10 +9,12 @@ import { DriveMode } from "../../enum/DriveMode";
 import { OfflineMode } from "../../enum/OfflineMode";
 import { AeroBuzzerMetadata } from "../../model/Door/AeroBuzzerMetadata";
 import Button from "../../components/ui/button/Button";
+import { useLocation } from "../../context/LocationContext";
 
 type ExtraProps = {
   moduleOption:Options[]
   timeOption:Options[]
+  fetchTime: (guid: string) => Promise<void>;
 };
 
 const DoorBuzzerForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>> = ({
@@ -22,11 +24,18 @@ const DoorBuzzerForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>
   moduleOption,
   handleClick,
   handleChange,
-  timeOption
+  timeOption,
+  fetchTime
 }) => {
+  const { locationGuid } = useLocation();
   const isFinished = dto.buzzer?.slotNo == undefined || dto.buzzer?.slotNo == -1;
       const isReadOnly = type == FormType.INFO;
       const isModuleSelected = dto.buzzer?.deviceModule.guid  == "" || dto.buzzer?.deviceModule  == undefined;
+
+      useEffect(() => {
+    fetchTime(locationGuid);
+  }, [])
+
 
   return (
     <div className="grid grid-cols-2 gap-5">
@@ -55,7 +64,7 @@ const DoorBuzzerForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>
                   vendor:null
                 },
                 timeZone:{
-                  guid:"",
+                  guid:null,
                   name:null,
                   vendor:null
                 },

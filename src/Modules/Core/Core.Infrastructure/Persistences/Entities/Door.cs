@@ -41,6 +41,28 @@ public sealed class Door : BaseEntity,IAuditableEntity
 
   public Door() { }
 
+  public Door(Domain.Entities.Door d,IEnumerable<Domain.Entities.Trigger> triggers) : base(d.Guid, d.ExternalId, d.AltrExternalId)
+  {
+    name = d.Name;
+    type = d.Type;
+    device_id = d.DeviceId;
+    metadata = d.Metadata;
+    readers = [.. d.Readers.Select(x => new Reader(x))];
+    sensor = d.Sensor == null ? null : new Sensor(d.Sensor);
+    relay = d.Relay == null ? null : new Relay(d.Relay);
+    follower_relay = d.FollowerRelay == null ? null : new FollowerRelay(d.FollowerRelay);
+    buzzer = d.Buzzer == null ? null : new Buzzer(d.Buzzer);
+    rexes = [.. d.Rexes.Select(x => new Rex(x))];
+    bg = d.BG == null ? null : new BreakGlass(d.BG);
+    location_id = d.LocationId;
+    group_components =
+    [
+      new(1,1)
+    ];
+    extended_feature_type = d.ExtendFeatureType;
+    this.triggers = [.. triggers.Select(x => new Trigger(x))];
+  }
+
   public Door(Domain.Entities.Door d) : base(d.Guid,d.ExternalId,d.AltrExternalId)
   {
     name = d.Name;

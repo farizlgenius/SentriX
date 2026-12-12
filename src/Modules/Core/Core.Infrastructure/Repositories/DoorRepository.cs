@@ -210,4 +210,13 @@ public sealed class DoorRepository(CoreDbContext context) : BaseRepository<Persi
                 x.device.mac
             )).ToArrayAsync(ct);
       }
+
+      public async Task AddAsync(Door domain, IEnumerable<Trigger> trigger, CancellationToken ct = default)
+      {
+            await Context.Doors.AddAsync(
+              new Persistences.Entities.Door(domain,trigger),ct
+            );
+
+            await Context.SaveChangesAsync(ct);
+      }
 }

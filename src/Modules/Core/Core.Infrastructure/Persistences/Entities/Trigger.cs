@@ -52,7 +52,15 @@ public sealed class Trigger : BaseEntity
             src_monitor_group_id = d.SrcMonitorGroupId;
             src_area_id = d.SrcAreaId;
             device_id = d.DeviceId;
-            procedure_id = d.ProcedureId;
+            if(d.Procedure != null)
+            {
+                  procedure = new Persistences.Entities.Procedure(d.Procedure);
+            }
+            else
+            {
+                  procedure_id = d.ProcedureId;
+            }
+            
             trigger_source_id = d.TriggerSourceId;
             trigger_type_id  = d.TriggerTypeId;
             timezone_id = d.TimeZoneId;
@@ -89,5 +97,7 @@ public sealed class Trigger : BaseEntity
 
             trigger_variable_map_trigger = triggerVar;
       }
+
+    
 
 }

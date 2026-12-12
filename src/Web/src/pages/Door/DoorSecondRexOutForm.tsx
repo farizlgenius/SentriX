@@ -103,7 +103,7 @@ const DoorSecondRexOutForm: React.FC<PropsWithChildren<FormProp<DoorDto> & Extra
                       vendor:null
                     },
                     timeZone:{
-                      guid:"",
+                      guid:null,
                       name:null,
                       vendor:null
                     }
@@ -252,14 +252,18 @@ const DoorSecondRexOutForm: React.FC<PropsWithChildren<FormProp<DoorDto> & Extra
                 rexes: prev.rexes.map((d, i) =>
                   i == 1 ? {
                     ...d,
-                    maskGuid: e.target.value
+                     timeZone: {
+                      guid:e.target.value,
+                      name:null,
+                      vendor:null
+                    }
                   } : d
                 )
               }))
             }
             className="dark:bg-dark-900"
             defaultValue={
-              dto.rexes[1]?.maskGuid ?? ""
+              dto.rexes[1]?.timeZone.guid ?? ""
             }
           />
         </FormField>

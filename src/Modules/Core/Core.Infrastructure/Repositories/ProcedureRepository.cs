@@ -31,7 +31,21 @@ public sealed class ProcedureRepository(CoreDbContext context) : BaseRepository<
                   .Select(x => x.external_id!.Value)
                   .ToArrayAsync(ct);
 
-            var existIdsHash = existingIds.ToHashSet();
+            var offBuzzerIds = await Context.Buzzers
+                  .AsNoTracking()
+                  .Where(x => x.device_module.device.mac == mac)
+                  .Select(x => x.buzzer_off_procedure_externalId)
+                  .ToArrayAsync(ct);
+
+            var onBuzzerIds = await Context.Buzzers
+                  .AsNoTracking()
+                  .Where(x => x.device_module.device.mac == mac)
+                  .Select(x => x.buzzer_on_procedure_externalId)
+                  .ToArrayAsync(ct);
+
+            
+
+            var existIdsHash = existingIds.Union(offBuzzerIds).Union(onBuzzerIds).ToHashSet();
 
             if (exception != null)
             {

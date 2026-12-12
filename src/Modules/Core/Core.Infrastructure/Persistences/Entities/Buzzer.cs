@@ -8,6 +8,10 @@ public sealed class Buzzer : BaseEntity
 {
   public short slot_no { get; set; }
   public string metadata { get; set; } = string.Empty;
+  public short buzzer_on_procedure_externalId {get; set; }
+  public short buzzer_off_procedure_externalId {get; set; }
+  public short buzzer_on_trigger_externalId {get; set; }
+  public short buzzer_off_trigger_externalId {get; set; }
   // Relation
   public int door_id { get; set; }
   public Door door { get; set; } = default!;
@@ -24,5 +28,9 @@ public sealed class Buzzer : BaseEntity
     metadata = d.Metadata;
     device_module_id = d.DeviceModuleId;
     timezone_id = d.TimeZoneId;
+    buzzer_on_procedure_externalId = d.BuzzerOnProcedureExternalId;
+    buzzer_off_procedure_externalId = d.BuzzerOffProcedureExternalId;
+    buzzer_on_trigger_externalId = d.BuzzerOnTriggerExternalId;
+    buzzer_off_trigger_externalId = d.BuzzerOffTriggerExternalId;
   }
 }
