@@ -8,7 +8,7 @@ public interface IUserRepository
             string mac,
             short scpId,
             short flags,
-            int cardNumber,
+            long cardNumber,
             short issueCode,
             string pin,
             List<short> alvl,
@@ -18,5 +18,5 @@ public interface IUserRepository
             DateTime? dactTime
       );
 
-      CommandResponse CardDelete(string mac,short scpId,int cardNumber);
+      CommandResponse CardDelete(string mac,short scpId,long cardNumber);
 }

@@ -54,13 +54,13 @@ public sealed class DoorRepository(CoreDbContext context) : BaseRepository<Persi
 {
 
   public async Task<Guid> GetGuidByExternalIdAndMacAndVendorAsync(short externalId, string mac, Vendor vendor, CancellationToken ct = default)
-      {
-           return await Context.Doors
-            .AsNoTracking()
-            .Where(x => x.external_id == externalId && x.device.mac == mac && x.device.vendor == vendor)
-            .Select(x => x.guid)
-            .FirstOrDefaultAsync(ct);
-      }
+  {
+    return await Context.Doors
+     .AsNoTracking()
+     .Where(x => x.external_id == externalId && x.device.mac == mac && x.device.vendor == vendor)
+     .Select(x => x.guid)
+     .FirstOrDefaultAsync(ct);
+  }
 
 
   public async Task<bool> CheckRelationAsync(Guid guid, CancellationToken ct = default)
@@ -68,16 +68,16 @@ public sealed class DoorRepository(CoreDbContext context) : BaseRepository<Persi
     throw new NotImplementedException();
   }
 
-      public async Task<string> GetNameByExternalIdAndMacAndVendorQuery(short externalId, string mac, Vendor vendor,CancellationToken ct= default)
-      {
-           return await Context.Doors
-            .AsNoTracking()
-            .Where(x => x.external_id == externalId && x.device.mac == mac && x.device.vendor == vendor)
-            .Select(x => x.name)
-            .FirstOrDefaultAsync(ct) ?? string.Empty;
-      }
+  public async Task<string> GetNameByExternalIdAndMacAndVendorQuery(short externalId, string mac, Vendor vendor, CancellationToken ct = default)
+  {
+    return await Context.Doors
+     .AsNoTracking()
+     .Where(x => x.external_id == externalId && x.device.mac == mac && x.device.vendor == vendor)
+     .Select(x => x.name)
+     .FirstOrDefaultAsync(ct) ?? string.Empty;
+  }
 
-      public async Task<IEnumerable<DoorDto>> GetByMacAsync(string mac, CancellationToken ct = default)
+  public async Task<IEnumerable<DoorDto>> GetByMacAsync(string mac, CancellationToken ct = default)
   {
     return await Context.Doors
       .AsNoTracking()
@@ -85,7 +85,7 @@ public sealed class DoorRepository(CoreDbContext context) : BaseRepository<Persi
       .Select(DoorProjections.ToDto).ToArrayAsync(ct);
   }
 
-  public async Task<IEnumerable<(Guid guid, int id, string mac, string ip, Vendor vendor,short external_id)>> GetDetailsByGuidAsync(IEnumerable<Guid> guids, CancellationToken ct = default)
+  public async Task<IEnumerable<(Guid guid, int id, string mac, string ip, Vendor vendor, short external_id)>> GetDetailsByGuidAsync(IEnumerable<Guid> guids, CancellationToken ct = default)
   {
     var res = await Context.Doors
       .AsNoTracking()
@@ -100,7 +100,7 @@ public sealed class DoorRepository(CoreDbContext context) : BaseRepository<Persi
         x.device.external_id
       }).ToArrayAsync(cancellationToken: ct);
 
-    return [.. res.Select(x => (x.guid, x.id, x.mac, x.ip, x.vendor,x.external_id ?? -1))];
+    return [.. res.Select(x => (x.guid, x.id, x.mac, x.ip, x.vendor, x.external_id ?? -1))];
   }
 
   public async Task<Dictionary<Guid, int>> GetDoorIdsMapGuidsAsync(IEnumerable<Guid> guids, CancellationToken ct = default)
@@ -111,52 +111,52 @@ public sealed class DoorRepository(CoreDbContext context) : BaseRepository<Persi
       .ToDictionaryAsync(x => x.guid, x => x.id, ct);
   }
 
-      public async Task<IEnumerable<short>> GetExternalIdRangeByGuidAsync(Guid guid, CancellationToken ct = default)
-      {
-            var result = await Context.Doors
-                .AsNoTracking()
-                .Where(x => x.guid == guid)
-                .Select(x => new { x.external_id, x.altr_external_id })
-                .FirstOrDefaultAsync(ct);
+  public async Task<IEnumerable<short>> GetExternalIdRangeByGuidAsync(Guid guid, CancellationToken ct = default)
+  {
+    var result = await Context.Doors
+        .AsNoTracking()
+        .Where(x => x.guid == guid)
+        .Select(x => new { x.external_id, x.altr_external_id })
+        .FirstOrDefaultAsync(ct);
 
-            return result is not null 
-                    ? new[] { result.external_id!.Value, result.altr_external_id!.Value } 
-                    : Array.Empty<short>(); // Replace string with your column's data type
-      }
+    return result is not null
+            ? new[] { result.external_id!.Value, result.altr_external_id!.Value }
+            : Array.Empty<short>(); // Replace string with your column's data type
+  }
 
-      public async Task<short> GetFreeExeternalIdByMacAsync(string mac,int max, IEnumerable<short>? exception = null, CancellationToken ct = default)
-      {
-            var existingIds = await Context.Doors
-                  .AsNoTracking()
-                  .Where(x => x.device.mac == mac)
-                  .Select(x => new 
-                    { 
-                        First = x.external_id, 
-                        Second = x.altr_external_id 
-                    })
-                  .ToArrayAsync(ct);
+  public async Task<short> GetFreeExeternalIdByMacAsync(string mac, int max, IEnumerable<short>? exception = null, CancellationToken ct = default)
+  {
+    var existingIds = await Context.Doors
+          .AsNoTracking()
+          .Where(x => x.device.mac == mac)
+          .Select(x => new
+          {
+            First = x.external_id,
+            Second = x.altr_external_id
+          })
+          .ToArrayAsync(ct);
 
-            short[] existingIdss = existingIds
-                .SelectMany(x => new[] { x.First ?? 0, x.Second ?? 0 })
-                .ToArray();
+    short[] existingIdss = existingIds
+        .SelectMany(x => new[] { x.First ?? 0, x.Second ?? 0 })
+        .ToArray();
 
-            var existIdsHash = existingIdss.ToHashSet();
+    var existIdsHash = existingIdss.ToHashSet();
 
-            if (exception != null)
-            {
-                  existIdsHash.UnionWith(exception);
-            }
+    if (exception != null)
+    {
+      existIdsHash.UnionWith(exception);
+    }
 
-            for (short id = 1; id < max; id++)
-            {
-                  if (!existIdsHash.Contains(id))
-                        return id;
-            }
+    for (short id = 1; id < max; id++)
+    {
+      if (!existIdsHash.Contains(id))
+        return id;
+    }
 
-            throw new ExceedException(typeof(Persistences.Entities.Door).Name);
-      }
+    throw new ExceedException(typeof(Persistences.Entities.Door).Name);
+  }
 
-      public async Task<IEnumerable<int>> GetIdsByGuidsAsync(IEnumerable<Guid> guids, CancellationToken ct = default)
+  public async Task<IEnumerable<int>> GetIdsByGuidsAsync(IEnumerable<Guid> guids, CancellationToken ct = default)
   {
     return await Context.Doors
      .AsNoTracking()
@@ -184,84 +184,225 @@ public sealed class DoorRepository(CoreDbContext context) : BaseRepository<Persi
     return false;
   }
 
-      public async Task UpdateAreaAndAntipassbackAsync(DoorAreaDto dto,int toArea,int fromArea, CancellationToken ct = default)
+  public async Task UpdateAreaAndAntipassbackAsync(DoorAreaDto dto, int toArea, int fromArea, CancellationToken ct = default)
+  {
+    // var en = await Context.Doors
+    //   .Where(x => x.guid == dto.DoorGuid)
+    //   .FirstOrDefaultAsync(ct) ?? throw new NotFoundException(EntityType.DOOR.ToString(),dto.DoorGuid.ToString());
+
+    // en.antipassback_in = dto.Antipassback;
+    // en.antipassback_out = dto.AntipassbackOut;
+    // en.to_area_id = toArea;
+    // en.from_area_id = fromArea;
+
+    // Context.Doors.Update(en);
+
+    // await Context.SaveChangesAsync(ct);
+    throw new NotImplementedException();
+  }
+
+  public async Task<IEnumerable<OptionDto>> GetOptionByDeviceAsync(Guid guid, CancellationToken ct = default)
+  {
+    return await Context.Doors
+      .AsNoTracking()
+      .Where(x => x.device.guid == guid)
+      .Select(x => new OptionDto(
+          x.name,
+          x.guid,
+          x.device.mac
+      )).ToArrayAsync(ct);
+  }
+
+  public async Task AddAsync(Door domain, IEnumerable<Trigger> trigger, CancellationToken ct = default)
+  {
+    await Context.Doors.AddAsync(
+      new Persistences.Entities.Door(domain, trigger), ct
+    );
+
+    await Context.SaveChangesAsync(ct);
+  }
+
+  public async Task<(short? BuzzerExternalId, short? BuzzerOnTriggerExternalId, short? BuzzerOnProcedureExternalId, short? BuzzerOffTriggerExternalId, short? BuzzerOffProcedureExternalId)> GetBuzzerByGuidAsync(Guid guid, CancellationToken ct = default)
+  {
+    var res = await Context.Buzzers
+      .AsNoTracking()
+      .Where(x => x.guid == guid)
+      .Select(x => new
       {
-            // var en = await Context.Doors
-            //   .Where(x => x.guid == dto.DoorGuid)
-            //   .FirstOrDefaultAsync(ct) ?? throw new NotFoundException(EntityType.DOOR.ToString(),dto.DoorGuid.ToString());
+        x.external_id,
+        x.buzzer_on_trigger_externalId,
+        x.buzzer_on_procedure_externalId,
+        x.buzzer_off_trigger_externalId,
+        x.buzzer_off_procedure_externalId
+      }).FirstOrDefaultAsync(ct) ?? throw new NotFoundException("Buzzer detail not found");
 
-            // en.antipassback_in = dto.Antipassback;
-            // en.antipassback_out = dto.AntipassbackOut;
-            // en.to_area_id = toArea;
-            // en.from_area_id = fromArea;
+    return (
+      BuzzerExternalId: res.external_id,
+      BuzzerOnTriggerExternalId: res.buzzer_on_trigger_externalId,
+      BuzzerOnProcedureExternalId: res.buzzer_on_procedure_externalId,
+      BuzzerOffTriggerExternalId: res.buzzer_off_trigger_externalId,
+      BuzzerOffProcedureExternalId: res.buzzer_off_procedure_externalId
+      );
+  }
 
-            // Context.Doors.Update(en);
+  public async Task<short?> GetBgExternalIdByGuidAsync(Guid guid, CancellationToken ct = default)
+  {
+    var res = await Context.BreakGlasses
+      .AsNoTracking()
+      .Where(x => x.guid == guid)
+      .Select(x => x.external_id)
+      .FirstOrDefaultAsync(ct) ?? throw new NotFoundException("BreakGlass", guid.ToString());
 
-            // await Context.SaveChangesAsync(ct);
-            throw new NotImplementedException();
+    return res;
+  }
+
+  public async Task<short?> GetBuzzerExternalIdByGuidAsync(Guid guid, CancellationToken ct = default)
+  {
+    var res = await Context.Buzzers
+      .AsNoTracking()
+      .Where(x => x.guid == guid)
+      .Select(x => x.external_id)
+      .FirstOrDefaultAsync(ct) ?? throw new NotFoundException("Buzzer", guid.ToString());
+
+    return res;
+  }
+
+  public override async Task UpdateAsync(Door dom, CancellationToken ct = default)
+  {
+    var hasOuterTx = Context.Database.CurrentTransaction is not null;
+    await using var tx = hasOuterTx
+        ? null
+        : await Context.Database.BeginTransactionAsync(ct);
+
+    try
+    {
+      var en = await Context.Doors
+          .Include(x => x.sensor)
+          .Include(x => x.relay)
+          .Include(x => x.buzzer)
+          .Include(x => x.readers)
+          .Include(x => x.rexes)
+          .FirstOrDefaultAsync(x => x.guid == dom.Guid, ct)
+          ?? throw new NotFoundException(EntityType.DOOR.ToString(), dom.Guid.ToString());
+
+      en.name = dom.Name;
+      en.type = dom.Type;
+      en.metadata = dom.Metadata;
+      en.altr_external_id = dom.AltrExternalId;
+      en.external_id = dom.ExternalId;
+
+      SyncSensor(en, dom.Sensor);
+      SyncRelay(en, dom.Relay);
+      SyncBuzzer(en, dom.Buzzer);
+
+      await Context.Readers.Where(r => r.door_id == en.id).ExecuteDeleteAsync(ct);
+      await Context.Rexes.Where(r => r.door_id == en.id).ExecuteDeleteAsync(ct);
+
+      foreach (var reader in dom.Readers ?? [])
+      {
+        en.readers.Add(new Persistences.Entities.Reader(reader));
       }
 
-      public async Task<IEnumerable<OptionDto>> GetOptionByDeviceAsync(Guid guid, CancellationToken ct = default)
+      foreach (var rex in dom.Rexes ?? [])
       {
-          return await Context.Doors
-            .AsNoTracking()
-            .Where(x => x.device.guid == guid)
-            .Select(x => new OptionDto(
-                x.name,
-                x.guid,
-                x.device.mac
-            )).ToArrayAsync(ct);
+        en.rexes.Add(new Persistences.Entities.Rex(rex));
       }
 
-      public async Task AddAsync(Door domain, IEnumerable<Trigger> trigger, CancellationToken ct = default)
+      await Context.SaveChangesAsync(ct);
+
+      if (tx is not null)
       {
-            await Context.Doors.AddAsync(
-              new Persistences.Entities.Door(domain,trigger),ct
-            );
-
-            await Context.SaveChangesAsync(ct);
+        await tx.CommitAsync(ct);
       }
-
-      public async Task<(short? BuzzerExternalId,short? BuzzerOnTriggerExternalId, short? BuzzerOnProcedureExternalId, short? BuzzerOffTriggerExternalId, short? BuzzerOffProcedureExternalId)> GetBuzzerByGuidAsync(Guid guid, CancellationToken ct = default)
+    }
+    catch
+    {
+      if (tx is not null)
       {
-            var res = await Context.Buzzers
-              .AsNoTracking()
-              .Where(x => x.guid == guid)
-              .Select(x => new
-              {
-                x.external_id,
-                x.buzzer_on_trigger_externalId,
-                x.buzzer_on_procedure_externalId,
-                x.buzzer_off_trigger_externalId,
-                x.buzzer_off_procedure_externalId
-              }).FirstOrDefaultAsync(ct) ?? throw new NotFoundException("Buzzer detail not found");
-
-            return (
-              BuzzerExternalId:res.external_id,
-              BuzzerOnTriggerExternalId:res.buzzer_on_trigger_externalId,
-              BuzzerOnProcedureExternalId:res.buzzer_on_procedure_externalId,
-              BuzzerOffTriggerExternalId:res.buzzer_off_trigger_externalId,
-              BuzzerOffProcedureExternalId:res.buzzer_off_procedure_externalId
-              );
+        await tx.RollbackAsync(ct);
       }
+      throw;
+    }
+  }
 
-      public async Task<short?> GetBgExternalIdByGuidAsync(Guid guid, CancellationToken ct = default)
+  private void SyncSensor(Persistences.Entities.Door en, Sensor? domSensor)
+{
+    if (domSensor is null)
+    {
+        if (en.sensor is not null)
+        {
+            Context.Sensors.Remove(en.sensor);
+            en.sensor = null;
+        }
+        return;
+    }
+
+    if (en.sensor is null)
+    {
+        en.sensor = new Persistences.Entities.Sensor(domSensor);
+        return;
+    }
+
+    // Mutate tracked entity in-place -> generates a targeted SQL UPDATE
+    //en.sensor.UpdateFrom(domSensor); // Map properties here (e.g., en.sensor.name = domSensor.Name;)
+    en.sensor.slot_no = domSensor.SlotNo;
+    en.sensor.metadata = domSensor.Metadata;
+    en.sensor.device_module_id = domSensor.DeviceModuleId;
+}
+
+private void SyncRelay(Persistences.Entities.Door en, Relay? domRelay)
+{
+    if (domRelay is null)
+    {
+        if (en.relay is not null)
+        {
+            Context.Relays.Remove(en.relay);
+            en.relay = null;
+        }
+        return;
+    }
+
+    if (en.relay is null)
+    {
+        en.relay = new Persistences.Entities.Relay(domRelay);
+        return;
+    }
+
+    //en.relay.UpdateFrom(domRelay);
+    en.relay.slot_no = domRelay.SlotNo;
+    en.relay.metadata = domRelay.Metadata;
+    en.relay.device_module_id = domRelay.DeviceModuleId;
+}
+
+  private void SyncBuzzer(Persistences.Entities.Door en, Buzzer? domBuzzer)
+  {
+    if (domBuzzer is null)
+    {
+      if (en.buzzer is not null)
       {
-            var res = await Context.BreakGlasses
-              .AsNoTracking()
-              .Where(x => x.guid == guid)
-              .Select(x => x.external_id)
-              .FirstOrDefaultAsync(ct) ?? throw new NotFoundException("BreakGlass", guid.ToString());
-
-            return res;
+        Context.Buzzers.Remove(en.buzzer);
+        en.buzzer = null;
       }
+      return;
+    }
 
-      // public override async Task UpdateAsync(Door door,CancellationToken ct = default)
-      // {
-      //     var old = await Context.Doors
-      //       .Where(x => x.guid == door.Guid)
-      //       .FirstOrDefaultAsync(ct) ?? throw new NotFoundException(EntityType.DOOR.ToString(),door.Guid.ToString());
+    if (en.buzzer is null)
+    {
+      en.buzzer = new Persistences.Entities.Buzzer(domBuzzer);
+      return;
+    }
 
+    //en.buzzer.UpdateFrom(domBuzzer);
+    en.buzzer.name = domBuzzer.Name;
+    en.buzzer.slot_no = domBuzzer.SlotNo;
+    en.buzzer.metadata = domBuzzer.Metadata;
+    en.buzzer.device_module_id = domBuzzer.DeviceModuleId;
+    en.buzzer.timezone_id = domBuzzer.TimeZoneId;
+    en.buzzer.buzzer_off_procedure_externalId = domBuzzer.BuzzerOffProcedureExternalId;
+    en.buzzer.buzzer_off_trigger_externalId = domBuzzer.BuzzerOffTriggerExternalId;
+    en.buzzer.buzzer_on_procedure_externalId = domBuzzer.BuzzerOnProcedureExternalId;
+    en.buzzer.buzzer_on_trigger_externalId = domBuzzer.BuzzerOnTriggerExternalId;
+  }
 
-      // }
+  
 }

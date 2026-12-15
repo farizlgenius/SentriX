@@ -15,8 +15,9 @@ public sealed class BreakGlass : BaseEntity
 
       public BreakGlass(
             Domain.Entities.BreakGlass d
-      )
+      ) : base(d.Guid,d.ExternalId)
       {
+            name = d.Name;
             slot_no = d.SlotNo;
             metadata = d.Metadata;
             device_module_id = d.DeviceModuleId;

@@ -337,7 +337,7 @@ public sealed class DoorService(
         dev.DeviceMac,
         dev.DeviceIp,
         dev.DeviceExternalId,
-        d.Buzzer.BuzzerOnProcedureExternalId ?? -1,
+        d.Buzzer.BuzzerOffProcedureExternalId ?? -1,
         [(
           ActionType.ControlPointCommand,
           "{\"command\":1,\"onTime\":1,\"offTime\":0,\"repeat\":0}",
@@ -355,7 +355,7 @@ public sealed class DoorService(
         dev.DeviceIp,
         dev.DeviceExternalId,
         BuzzerOnTriggerExternalId ?? -1,
-        TriggerCommand.EXE_ACTION_PREFIX_256,
+        TriggerCommand.EXE_ACTION_PREFIX_0,
         BuzzerOnProcedureExternalId ?? -1,
         11,
         d.ExternalId ?? -1,
@@ -374,7 +374,7 @@ public sealed class DoorService(
         dev.DeviceIp,
         dev.DeviceExternalId,
         BuzzerOffTriggerExternalId ?? -1,
-        TriggerCommand.EXE_ACTION_PREFIX_256,
+        TriggerCommand.EXE_ACTION_PREFIX_0,
         BuzzerOffProcedureExternalId ?? -1,
         11,
         d.ExternalId ?? -1,
@@ -912,6 +912,19 @@ public sealed class DoorService(
     if (await repo.IsAnyRelatedEntitiesAsync(guid,ct))
       throw new FoundRelateException();
 
+    short? bgExternalId = -1;
+    short? buzzerExternalId = -1;
+
+    if(door.Bg != null)
+    {
+      bgExternalId = await repo.GetBgExternalIdByGuidAsync(door.Bg.Guid!.Value,ct);
+    }
+
+    if(door.Buzzer != null)
+    {
+      buzzerExternalId = await repo.GetBuzzerExternalIdByGuidAsync(door.Buzzer.Guid!.Value,ct);
+    }
+
 
     //Send Command 
     await adapter.GetAdapter(dev.Vendor).Door.DeleteDoorsAsync(
@@ -920,8 +933,8 @@ public sealed class DoorService(
       door.Type,
       dev.DeviceExternalId,
       [dev.ComponentExternalId ?? -1,dev.AltrComponentExternalId ?? -1],
-      door.Buzzer == null ? (short)-1 : await output.GetExternalIdByGuidAsync(door.Buzzer.Guid!.Value,ct),
-      door.Bg == null ? (short)-1 : await input.GetExternalIdByGuidAsync(door.Bg.Guid!.Value,ct),
+      buzzerExternalId,
+      bgExternalId,
       ct);
 
 
@@ -937,7 +950,7 @@ public sealed class DoorService(
         dev.DeviceIp,
         dev.DeviceExternalId,
         (short)door.Buzzer.SlotNo,
-        door.Buzzer == null || door.Buzzer.Guid == null ? throw new BadRequestException("Buzzer GUID is required for buzzer") : await output.GetExternalIdByGuidAsync(door.Buzzer.Guid ?? Guid.Empty,ct),
+        buzzerExternalId ?? -1,
         ct
       );
 
@@ -1002,7 +1015,7 @@ public sealed class DoorService(
         dev.DeviceMac,
         dev.DeviceIp,
         dev.DeviceExternalId,
-        door.Bg == null || door.Bg.Guid == null ? throw new BadRequestException($"BG GUID is required for bg") : await input.GetExternalIdByGuidAsync(door.Bg.Guid ?? Guid.Empty, ct),
+        bgExternalId ?? -1,
         door.Bg.SlotNo,
         door.Bg.Metadata,
         ct

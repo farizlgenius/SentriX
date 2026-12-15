@@ -14,7 +14,7 @@ public sealed class UserService(
 ) : IUserAdapter
 {
 
-      public async Task AddUserAsync(string mac, string ip, short deviceId, int cardNo, string pin, List<short> alvl, DateTime actTime, DateTime dactTime, string metadata, CancellationToken ct = default)
+      public async Task AddUserAsync(string mac, string ip, short deviceId, long cardNo, string pin, List<short> alvl, DateTime actTime, DateTime dactTime, string metadata, CancellationToken ct = default)
       {
             // Metadata
             var meta = JsonHelper.Deserialize<UserMetadata>(metadata);
@@ -43,7 +43,7 @@ public sealed class UserService(
             await bus.SendAsync(new AdapterEventCommand(res),ct);
       }
 
-      public async Task DeleteUserAsync(string mac,string ip,short deviceId,int cardNumber,CancellationToken ct = default)
+      public async Task DeleteUserAsync(string mac,string ip,short deviceId,long cardNumber,CancellationToken ct = default)
       {
             var res = user.CardDelete(
                   mac,

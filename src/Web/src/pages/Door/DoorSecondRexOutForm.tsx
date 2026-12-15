@@ -36,7 +36,7 @@ const DoorSecondRexOutForm: React.FC<PropsWithChildren<FormProp<DoorDto> & Extra
   const { locationGuid } = useLocation();
   const isFinishedSecond = dto.rexes.length > 1 && (dto.rexes[1].slotNo != -1);
   const isReadOnly = type == FormType.INFO;
-  const isModuleSelectedSecond = (dto.rexes.length == 0 || dto.rexes.length == 1) || dto.rexes[1].deviceModule.guid != "";
+  const isModuleSelectedSecond = dto.rexes.length == 2 && dto.rexes[1].deviceModule.guid != "";
   useEffect(() => {
     if (setIsNext) {
       let isValid = false;
@@ -102,11 +102,7 @@ const DoorSecondRexOutForm: React.FC<PropsWithChildren<FormProp<DoorDto> & Extra
                       name:moduleOption.find(x => x.value == e.target.value)?.label ?? "",
                       vendor:null
                     },
-                    timeZone:{
-                      guid:null,
-                      name:null,
-                      vendor:null
-                    }
+                    timeZone:null
                   }]
               }))
               handleChange(e)
@@ -124,7 +120,7 @@ const DoorSecondRexOutForm: React.FC<PropsWithChildren<FormProp<DoorDto> & Extra
           {/* <Select
             disabled={isReadOnly}
             name="rex.slot"
-            options={inputOption.filter(x => x.value !== dto.rexes[0]?.slotNo)}
+            options={inputOption.filter(x => x.value !== dto.rexes[1]?.slotNo)}
             onChange={(e) =>
               setDto((prev) => ({
                 ...prev,
@@ -144,14 +140,14 @@ const DoorSecondRexOutForm: React.FC<PropsWithChildren<FormProp<DoorDto> & Extra
               dto.rexes[1]?.slotNo ?? -1
             }
           /> */}
-          <Button disabled={isReadOnly || isModuleSelectedSecond} name="select.slot" onClick={handleClick} variant={isFinishedSecond ? "green" : "primary"}>
+          <Button disabled={isReadOnly || !isModuleSelectedSecond} name="select.slot" onClick={handleClick} variant={isFinishedSecond ? "green" : "primary"}>
             {isFinishedSecond ? "Selected" : "Select Slot"}
           </Button>
         </FormField>
         <FormField>
           <Label htmlFor="rex0.inputMode">Mode</Label>
           <Select
-            disabled={isReadOnly || dto.rexes[0]?.deviceModule.guid == "" || dto.rexes[0]?.deviceModule.guid == undefined}
+            disabled={isReadOnly || dto.rexes[1]?.deviceModule.guid == "" || dto.rexes[1]?.deviceModule.guid == undefined}
             name="rex0.inputMode"
             options={[
               {
@@ -263,7 +259,7 @@ const DoorSecondRexOutForm: React.FC<PropsWithChildren<FormProp<DoorDto> & Extra
             }
             className="dark:bg-dark-900"
             defaultValue={
-              dto.rexes[1]?.timeZone.guid ?? ""
+              dto.rexes[1]?.timeZone?.guid ?? ""
             }
           />
         </FormField>

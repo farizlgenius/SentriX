@@ -5,5 +5,5 @@ export interface RexDto {
   slotNo: number;
   deviceModule:BaseDto;
   metadata : string | AeroRexMetadata;
-  timeZone:BaseDto;
+  timeZone:BaseDto | null;
 }

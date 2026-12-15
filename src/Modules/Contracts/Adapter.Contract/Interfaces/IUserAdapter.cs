@@ -6,7 +6,7 @@ public interface IUserAdapter
       string mac, 
       string ip,
       short deviceId,
-      int cardNo,
+      long cardNo,
       string pin,
       List<short> alvl,
       DateTime actTime,
@@ -15,6 +15,6 @@ public interface IUserAdapter
       CancellationToken ct = default
       );
 
-      Task DeleteUserAsync(string mac,string ip,short deviceId,int cardNumber,CancellationToken ct = default);
+      Task DeleteUserAsync(string mac,string ip,short deviceId,long cardNumber,CancellationToken ct = default);
 
 }

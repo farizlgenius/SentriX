@@ -38,7 +38,7 @@ const DoorFirstRexOutForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraP
   const { locationGuid } = useLocation();
   const isFinishedFirst = dto.rexes.length > 0 && (dto.rexes[0].slotNo != -1);
   const isReadOnly = type == FormType.INFO;
-  const isModuleSelectedFirst = dto.rexes.length == 0 || dto.rexes[0].deviceModule.guid == "";
+  const isModuleSelectedFirst = dto.rexes.length == 1 && dto.rexes[0].deviceModule.guid == "";
   useEffect(() => {
     if (setIsNext) {
       let isValid = false;
@@ -103,11 +103,7 @@ const DoorFirstRexOutForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraP
                       name:moduleOption.find(x => x.value == e.target.value)?.label ?? "",
                       vendor:null
                     },
-                    timeZone:{
-                      guid:null,
-                      name:null,
-                      vendor:null
-                    }
+                    timeZone:null
                   }
                 ]
               }))
@@ -268,7 +264,7 @@ const DoorFirstRexOutForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraP
             }
             className="dark:bg-dark-900"
             defaultValue={
-              dto.rexes[0]?.timeZone.guid ?? ""
+              dto.rexes[0]?.timeZone?.guid ?? ""
             }
           />
         </FormField>

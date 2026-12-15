@@ -7,7 +7,7 @@ public sealed class Card : BaseEntity
 {
       public short bits { get; set; }
       public int fac { get; set; }
-      public int card_number { get; set; }
+      public long card_number { get; set; }
       public int? user_id { get; set; }
       public User user { get; set; } = default!;
 

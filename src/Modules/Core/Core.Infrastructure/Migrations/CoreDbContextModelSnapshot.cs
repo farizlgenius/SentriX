@@ -891,8 +891,8 @@ namespace Core.Infrastructure.Migrations
                     b.Property<short>("bits")
                         .HasColumnType("smallint");
 
-                    b.Property<int>("card_number")
-                        .HasColumnType("integer");
+                    b.Property<long>("card_number")
+                        .HasColumnType("bigint");
 
                     b.Property<DateTime>("created_at")
                         .ValueGeneratedOnAdd()

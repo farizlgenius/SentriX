@@ -24,6 +24,7 @@ public sealed class Buzzer : BaseEntity
   Domain.Entities.Buzzer d
 ) : base(d.Guid,d.ExternalId,-1)
   {
+    name = d.Name;
     slot_no = d.SlotNo;
     metadata = d.Metadata;
     device_module_id = d.DeviceModuleId;

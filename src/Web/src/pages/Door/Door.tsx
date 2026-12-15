@@ -236,7 +236,38 @@ const Door = () => {
         break;
       case "update":
         setConfirmUpdate(() => async () => {
-          dto.metadata = JSON.stringify(dto.metadata);
+          // Reader
+          if (dto.readers.length > 0) {
+            dto.readers = dto.readers.map((a: ReaderDto) => ({
+              ...a,
+              metadata: typeof a.metadata === 'string' ? a.metadata : JSON.stringify(a.metadata)
+            }))
+          }
+          // Relay
+          if (dto.relay != null) {
+            dto.relay.metadata = typeof dto.relay.metadata === 'string' ? dto.relay.metadata : JSON.stringify(dto.relay.metadata)
+          }
+          // Rex
+          if (dto.rexes.length > 0) {
+            dto.rexes = dto.rexes.map((a: RexDto) => ({
+              ...a,
+              metadata: typeof a.metadata === 'string' ? a.metadata : JSON.stringify(a.metadata)
+            }))
+          }
+          // Sensor
+          if (dto.sensor != null) {
+            dto.sensor.metadata = typeof dto.sensor.metadata === 'string' ? dto.sensor.metadata : JSON.stringify(dto.sensor.metadata)
+          }
+          // Buzzer
+          if (dto.buzzer != null) {
+            dto.buzzer.metadata = typeof dto.buzzer.metadata === 'string' ? dto.buzzer.metadata : JSON.stringify(dto.buzzer.metadata)
+          }
+          // Bg
+          if (dto.bg != null) {
+            dto.bg.metadata = typeof dto.bg.metadata === 'string' ? dto.bg.metadata : JSON.stringify(dto.bg.metadata)
+          }
+          dto.metadata = typeof dto.metadata === 'string' ? dto.metadata : JSON.stringify(dto.metadata)
+          dto.location.guid = locationGuid;
           const res = await send.put(DoorEndpoint.UPDATE, dto);
           if (Helper.handleToastByResCode(res, DoorToast.UPDATE, toggleToast)) {
             setForm(false);
@@ -1438,7 +1469,7 @@ const Door = () => {
                             d
                             )
                           }))
-                        setInputOption(Helper.updateOptionIsTaken(inputOption,e,dto.rexes[0]?.slotNo))
+                        setInputOption(Helper.updateOptionIsTaken(inputOption,e,dto.rexes[1]?.slotNo))
                         setComponentLayout(false);
                         break;
                       default:

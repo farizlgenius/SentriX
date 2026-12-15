@@ -68,7 +68,7 @@ private static partial Regex NameRegex();
     }
   }
 
-  public static void NotMinus(int value, string parameterName)
+  public static void NotMinus(long value, string parameterName)
   {
     if (value < 0)
     {

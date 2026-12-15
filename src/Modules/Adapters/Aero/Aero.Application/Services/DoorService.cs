@@ -112,7 +112,7 @@ public sealed class DoorService(
             }
 
             // Follower Relay Configuration
-            short pulse = -1;
+            short pulse = 0;
             short delay = 0;
             if (followerRelay != null)
             {

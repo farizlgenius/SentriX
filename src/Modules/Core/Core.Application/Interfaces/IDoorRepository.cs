@@ -23,4 +23,5 @@ public interface IDoorRepository : IRepository<DoorDto, Door>
       Task AddAsync(Door domain,IEnumerable<Trigger> trigger,CancellationToken ct = default);
      Task<(short? BuzzerExternalId,short? BuzzerOnTriggerExternalId, short? BuzzerOnProcedureExternalId, short? BuzzerOffTriggerExternalId, short? BuzzerOffProcedureExternalId)> GetBuzzerByGuidAsync(Guid guid, CancellationToken ct = default);
      Task<short?> GetBgExternalIdByGuidAsync(Guid guid,CancellationToken ct = default);
+     Task<short?> GetBuzzerExternalIdByGuidAsync(Guid guid,CancellationToken ct = default);
 }

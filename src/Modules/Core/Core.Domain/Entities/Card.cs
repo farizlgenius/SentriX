@@ -6,9 +6,9 @@ public sealed class Card : BaseDomain
 {
       public short Bits { get; private set; }
       public int Fac { get; private set; }
-      public int CardNumber { get; private set; }
+      public long CardNumber { get; private set; }
 
-      public Card(short bits, int fac, int cardNumber)
+      public Card(short bits, int fac, long cardNumber)
       {
             ValidationHelper.NotMinus(bits, nameof(Bits));
             ValidationHelper.NotMinus(cardNumber, nameof(CardNumber));
@@ -17,7 +17,7 @@ public sealed class Card : BaseDomain
             CardNumber = cardNumber;
       }
 
-      public Card(Guid guid, short bits, int fac, int cardNumber) : base(guid)
+      public Card(Guid guid, short bits, int fac, long cardNumber) : base(guid)
       {
             ValidationHelper.NotMinus(bits, nameof(Bits));
             ValidationHelper.NotMinus(cardNumber, nameof(CardNumber));

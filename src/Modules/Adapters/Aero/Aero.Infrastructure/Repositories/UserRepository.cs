@@ -11,7 +11,7 @@ namespace Aero.Infrastructure.Repositories;
 
 public sealed class UserRepository(IBaseRepository repo,ILogger<UserRepository> logger) : IUserRepository
 {
-      public CommandResponse AccessDatabaseCardRecords(string mac, short scpId, short flags, int cardNumber, short issueCode, string pin, List<short> alvl, short apbLoc, int useCount, DateTime actTime, DateTime? dactTime)
+      public CommandResponse AccessDatabaseCardRecords(string mac, short scpId, short flags, long cardNumber, short issueCode, string pin, List<short> alvl, short apbLoc, int useCount, DateTime actTime, DateTime? dactTime)
       {
             CC_ADBC_I64DTIC32 c = new CC_ADBC_I64DTIC32();
             c.lastModified = 0;
@@ -73,7 +73,7 @@ public sealed class UserRepository(IBaseRepository repo,ILogger<UserRepository> 
       }
 
       public CommandResponse CardDelete(
-            string mac, short scpId, int cardNumber
+            string mac, short scpId, long cardNumber
       )
       {
             CC_CARDDELETEI64 c = new CC_CARDDELETEI64();
