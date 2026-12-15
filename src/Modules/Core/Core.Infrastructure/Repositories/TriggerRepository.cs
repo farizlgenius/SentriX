@@ -49,13 +49,13 @@ public sealed class TriggerRepository(CoreDbContext context) : BaseRepository<Pe
             var offBuzzerIds = await Context.Buzzers
                   .AsNoTracking()
                   .Where(x => x.device_module.device.mac == mac)
-                  .Select(x => x.buzzer_off_trigger_externalId)
+                  .Select(x => x.buzzer_off_trigger_externalId!.Value)
                   .ToArrayAsync(ct);
 
             var onBuzzerIds = await Context.Buzzers
                   .AsNoTracking()
                   .Where(x => x.device_module.device.mac == mac)
-                  .Select(x => x.buzzer_on_trigger_externalId)
+                  .Select(x => x.buzzer_on_trigger_externalId!.Value)
                   .ToArrayAsync(ct);
 
             

@@ -70,8 +70,23 @@ public sealed class TriggerService(
             await bus.SendAsync(new AdapterEventCommand(res), ct);
       }
 
-      public Task DeleteTriggerAsync(string mac, string ip, short deviceId, short trigId, TriggerCommand command, short procId, short sourceType, short type, IEnumerable<short> codes, short tz, IEnumerable<short> trigVars, IEnumerable<short> args, CancellationToken ct = default)
+      public async Task DeleteTriggerAsync(string mac, string ip, short deviceId, short trigId, TriggerCommand command, short procId, short sourceType, short type, IEnumerable<short> codes, short tz, IEnumerable<short> trigVars, IEnumerable<short> args, CancellationToken ct = default)
       {
-            throw new NotImplementedException();
+            var res = repo.TriggerSpecification(
+                  mac,
+                  deviceId,
+                  trigId,
+                  command,
+                  procId,
+                  sourceType,
+                  -1,
+                  type,
+                  codes,
+                  tz,
+                  [.. trigVars],
+                  [.. args]
+            );
+
+            await bus.SendAsync(new AdapterEventCommand(res), ct);
       }
 }

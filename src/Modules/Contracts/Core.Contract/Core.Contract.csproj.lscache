@@ -116,6 +116,7 @@ DTOs/
   ChangeDoorModeDto.cs
   CreateDoorDto.cs
   CreateTemplateDto.cs
+  DoorCommandDetailDto.cs
   DoorDto.cs
   InteriorPushButtonDto.cs
   InteriorPushButtonOutputDto.cs

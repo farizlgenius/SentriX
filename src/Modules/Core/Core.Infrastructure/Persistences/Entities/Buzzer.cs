@@ -8,10 +8,10 @@ public sealed class Buzzer : BaseEntity
 {
   public short slot_no { get; set; }
   public string metadata { get; set; } = string.Empty;
-  public short buzzer_on_procedure_externalId {get; set; }
-  public short buzzer_off_procedure_externalId {get; set; }
-  public short buzzer_on_trigger_externalId {get; set; }
-  public short buzzer_off_trigger_externalId {get; set; }
+  public short? buzzer_on_procedure_externalId {get; set; } = null!;
+  public short? buzzer_off_procedure_externalId {get; set; } = null!;
+  public short? buzzer_on_trigger_externalId {get; set; } = null!;
+  public short? buzzer_off_trigger_externalId {get; set; } = null!;
   // Relation
   public int door_id { get; set; }
   public Door door { get; set; } = default!;

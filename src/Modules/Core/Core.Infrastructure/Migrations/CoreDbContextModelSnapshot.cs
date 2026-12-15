@@ -798,16 +798,16 @@ namespace Core.Infrastructure.Migrations
                     b.Property<short?>("altr_external_id")
                         .HasColumnType("smallint");
 
-                    b.Property<short>("buzzer_off_procedure_externalId")
+                    b.Property<short?>("buzzer_off_procedure_externalId")
                         .HasColumnType("smallint");
 
-                    b.Property<short>("buzzer_off_trigger_externalId")
+                    b.Property<short?>("buzzer_off_trigger_externalId")
                         .HasColumnType("smallint");
 
-                    b.Property<short>("buzzer_on_procedure_externalId")
+                    b.Property<short?>("buzzer_on_procedure_externalId")
                         .HasColumnType("smallint");
 
-                    b.Property<short>("buzzer_on_trigger_externalId")
+                    b.Property<short?>("buzzer_on_trigger_externalId")
                         .HasColumnType("smallint");
 
                     b.Property<DateTime>("created_at")

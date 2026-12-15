@@ -2,7 +2,7 @@ using SharedKernel.Enums;
 
 namespace Core.Contract.DTOs;
 
-public sealed record CommandDetailDto(
+public record CommandDetailDto(
       int DeviceId=-1,
       short DeviceExternalId=-1,
       string DeviceMac="",

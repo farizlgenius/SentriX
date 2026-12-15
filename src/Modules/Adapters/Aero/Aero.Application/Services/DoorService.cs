@@ -139,10 +139,7 @@ public sealed class DoorService(
             // Sensor Configuration
             if (sensor != null)
             {
-                  var meta = JsonHelper.Deserialize<InputMetadata>(sensor.Value.metadata);
-                  if (meta == null)
-                        throw new Exception(MessageHelper.Common.DeserializeFailed("InputMetadata"));
-
+                  var meta = JsonHelper.Deserialize<InputMetadata>(sensor.Value.metadata) ?? throw new Exception(MessageHelper.Common.DeserializeFailed("InputMetadata"));
                   var res = input.InputPointSpecification(
                         mac,
                         deviceId,
@@ -161,10 +158,7 @@ public sealed class DoorService(
             // Rex Configuration
             foreach (var rex in rexes)
             {
-                  var meta = JsonHelper.Deserialize<RexMetadata>(rex.metadata);
-                  if (meta == null)
-                        throw new Exception(MessageHelper.Common.DeserializeFailed("RexMetadata"));
-
+                  var meta = JsonHelper.Deserialize<RexMetadata>(rex.metadata) ?? throw new Exception(MessageHelper.Common.DeserializeFailed("RexMetadata"));
                   var res = input.InputPointSpecification(
                         mac,
                         deviceId,
@@ -182,10 +176,7 @@ public sealed class DoorService(
             // Buzzer Configuration
             if (buzzer != null)
             {
-                  var meta = JsonHelper.Deserialize<OutputMetadata>(buzzer.Value.metadata);
-                  if (meta == null)
-                        throw new Exception(MessageHelper.Common.DeserializeFailed("OutputMetadata"));
-
+                  var meta = JsonHelper.Deserialize<OutputMetadata>(buzzer.Value.metadata) ?? throw new Exception(MessageHelper.Common.DeserializeFailed("OutputMetadata"));
                   var res = output.OutputPointSpecification(
                         mac,
                         deviceId,
@@ -215,10 +206,7 @@ public sealed class DoorService(
             // BG Configuration
             if (bg != null)
             {
-                  var meta = JsonHelper.Deserialize<BgMetadata>(bg.Value.metadata);
-                  if (meta == null)
-                        throw new Exception(MessageHelper.Common.DeserializeFailed("BgMetadata"));
-
+                  var meta = JsonHelper.Deserialize<BgMetadata>(bg.Value.metadata) ?? throw new Exception(MessageHelper.Common.DeserializeFailed("BgMetadata"));
                   var res = input.InputPointSpecification(
                         mac,
                         deviceId,
@@ -252,10 +240,7 @@ public sealed class DoorService(
             // Interior Push Button
             if (interiorPushButton != null)
             {
-                  var meta = JsonHelper.Deserialize<InteriorPushButtonMetadata>(interiorPushButton.Value.metadata);
-                  if (meta == null)
-                        throw new Exception(MessageHelper.Common.DeserializeFailed("InteriorPushButtonMetadata"));
-
+                  var meta = JsonHelper.Deserialize<InteriorPushButtonMetadata>(interiorPushButton.Value.metadata) ?? throw new Exception(MessageHelper.Common.DeserializeFailed("InteriorPushButtonMetadata"));
                   var res = input.InputPointSpecification(
                         mac,
                         deviceId,
@@ -275,10 +260,7 @@ public sealed class DoorService(
             // Interior Push Button Output
             if (interiorPushButtonOutput != null)
             {
-                  var meta = JsonHelper.Deserialize<InteriorPushButtonOutputMetadata>(interiorPushButtonOutput.Value.metadata);
-                  if (meta == null)
-                        throw new Exception(MessageHelper.Common.DeserializeFailed("OutputMetadata"));
-
+                  var meta = JsonHelper.Deserialize<InteriorPushButtonOutputMetadata>(interiorPushButtonOutput.Value.metadata) ?? throw new Exception(MessageHelper.Common.DeserializeFailed("OutputMetadata"));
                   var res = output.OutputPointSpecification(
                         mac,
                         deviceId,
@@ -299,10 +281,7 @@ public sealed class DoorService(
 
             if (!string.IsNullOrWhiteSpace(metadata))
             {
-                  doorMetadata = JsonHelper.Deserialize<DoorMetadata>(metadata);
-                  if (doorMetadata == null)
-                        throw new Exception(MessageHelper.Common.DeserializeFailed("DoorMetadata"));
-
+                  doorMetadata = JsonHelper.Deserialize<DoorMetadata>(metadata) ?? throw new Exception(MessageHelper.Common.DeserializeFailed("DoorMetadata"));
                   if (doorMetadata.ForceCardPin) spare |= (short)ExtendedAccessControlFlags.ACR_FE_NOPINCARD;
                   if (doorMetadata.DoubleCard) spare |= (short)ExtendedAccessControlFlags.ACR_FE_DCARD;
                   if (doorMetadata.OutputSelectionTracking) spare |= (short)ExtendedAccessControlFlags.ACR_FE_FLOOR_PIN;

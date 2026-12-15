@@ -23,6 +23,8 @@ public sealed class DoorRepository(CoreDbContext context) : BaseRepository<Persi
     en.sensor = dom.Sensor == null ? null : new Persistences.Entities.Sensor(dom.Sensor);
     en.relay = dom.Relay == null ? null : new Persistences.Entities.Relay(dom.Relay);
     en.buzzer = dom.Buzzer == null ? null : new Persistences.Entities.Buzzer(dom.Buzzer);
+    en.altr_external_id = dom.AltrExternalId;
+    en.external_id = dom.ExternalId;
 
     // 1 : N Handler
 
@@ -219,4 +221,47 @@ public sealed class DoorRepository(CoreDbContext context) : BaseRepository<Persi
 
             await Context.SaveChangesAsync(ct);
       }
+
+      public async Task<(short? BuzzerExternalId,short? BuzzerOnTriggerExternalId, short? BuzzerOnProcedureExternalId, short? BuzzerOffTriggerExternalId, short? BuzzerOffProcedureExternalId)> GetBuzzerByGuidAsync(Guid guid, CancellationToken ct = default)
+      {
+            var res = await Context.Buzzers
+              .AsNoTracking()
+              .Where(x => x.guid == guid)
+              .Select(x => new
+              {
+                x.external_id,
+                x.buzzer_on_trigger_externalId,
+                x.buzzer_on_procedure_externalId,
+                x.buzzer_off_trigger_externalId,
+                x.buzzer_off_procedure_externalId
+              }).FirstOrDefaultAsync(ct) ?? throw new NotFoundException("Buzzer detail not found");
+
+            return (
+              BuzzerExternalId:res.external_id,
+              BuzzerOnTriggerExternalId:res.buzzer_on_trigger_externalId,
+              BuzzerOnProcedureExternalId:res.buzzer_on_procedure_externalId,
+              BuzzerOffTriggerExternalId:res.buzzer_off_trigger_externalId,
+              BuzzerOffProcedureExternalId:res.buzzer_off_procedure_externalId
+              );
+      }
+
+      public async Task<short?> GetBgExternalIdByGuidAsync(Guid guid, CancellationToken ct = default)
+      {
+            var res = await Context.BreakGlasses
+              .AsNoTracking()
+              .Where(x => x.guid == guid)
+              .Select(x => x.external_id)
+              .FirstOrDefaultAsync(ct) ?? throw new NotFoundException("BreakGlass", guid.ToString());
+
+            return res;
+      }
+
+      // public override async Task UpdateAsync(Door door,CancellationToken ct = default)
+      // {
+      //     var old = await Context.Doors
+      //       .Where(x => x.guid == door.Guid)
+      //       .FirstOrDefaultAsync(ct) ?? throw new NotFoundException(EntityType.DOOR.ToString(),door.Guid.ToString());
+
+
+      // }
 }

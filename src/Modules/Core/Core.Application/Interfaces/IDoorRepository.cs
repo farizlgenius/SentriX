@@ -21,5 +21,6 @@ public interface IDoorRepository : IRepository<DoorDto, Door>
       Task<IEnumerable<OptionDto>> GetOptionByLocationAsync(Guid guid,CancellationToken ct = default);
       Task<IEnumerable<OptionDto>> GetOptionByDeviceAsync(Guid guid,CancellationToken ct = default);
       Task AddAsync(Door domain,IEnumerable<Trigger> trigger,CancellationToken ct = default);
-
+     Task<(short? BuzzerExternalId,short? BuzzerOnTriggerExternalId, short? BuzzerOnProcedureExternalId, short? BuzzerOffTriggerExternalId, short? BuzzerOffProcedureExternalId)> GetBuzzerByGuidAsync(Guid guid, CancellationToken ct = default);
+     Task<short?> GetBgExternalIdByGuidAsync(Guid guid,CancellationToken ct = default);
 }

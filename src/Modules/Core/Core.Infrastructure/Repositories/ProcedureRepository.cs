@@ -34,13 +34,13 @@ public sealed class ProcedureRepository(CoreDbContext context) : BaseRepository<
             var offBuzzerIds = await Context.Buzzers
                   .AsNoTracking()
                   .Where(x => x.device_module.device.mac == mac)
-                  .Select(x => x.buzzer_off_procedure_externalId)
+                  .Select(x => x.buzzer_off_procedure_externalId!.Value)
                   .ToArrayAsync(ct);
 
             var onBuzzerIds = await Context.Buzzers
                   .AsNoTracking()
                   .Where(x => x.device_module.device.mac == mac)
-                  .Select(x => x.buzzer_on_procedure_externalId)
+                  .Select(x => x.buzzer_on_procedure_externalId!.Value)
                   .ToArrayAsync(ct);
 
             

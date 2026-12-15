@@ -123,24 +123,6 @@ const acsNavItems: NavItem[] = [
     ],
   },
   {
-    id: 7,
-    name: "Outputs",
-    icon: <ControlIcon />,
-    path: "/output",
-  },
-  {
-    id: 8,
-    name: "Inputs",
-    icon: <MonitorIcon />,
-    path: "/input",
-  },
-  {
-    id: 9,
-    name: "Input Group",
-    icon: <GroupIcon />,
-    path: "/monitorgroup",
-  },
-  {
     id: 10,
     icon: <DoorIcon />,
     name: "Access Point",
@@ -148,6 +130,24 @@ const acsNavItems: NavItem[] = [
       { name: "Door", path: "/door" },
       { name: "Turnstile", path: "/turnstile" },
     ],
+  },
+  {
+    id: 7,
+    name: "Control Point",
+    icon: <ControlIcon />,
+    path: "/output",
+  },
+  {
+    id: 8,
+    name: "Monitor Point",
+    icon: <MonitorIcon />,
+    path: "/input",
+  },
+  {
+    id: 9,
+    name: "Monitor Group",
+    icon: <GroupIcon />,
+    path: "/monitorgroup",
   },
   {
     id: 11,

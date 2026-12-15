@@ -127,7 +127,7 @@ public static class DoorProjections
 );
 
     public static readonly Expression<Func<Persistences.Entities.Door,CommandDetailDto>> ToCommand = 
-    x => new CommandDetailDto(
+    x => new DoorCommandDetailDto(
         x.device.id,
         x.device.external_id ?? -1,
         x.device.mac,
@@ -138,6 +138,8 @@ public static class DoorProjections
         x.location_id,
         x.id,
         x.external_id,
-        x.altr_external_id
+        x.altr_external_id,
+        x.bg == null ? -1 : x.bg.external_id,
+        x.buzzer == null ? -1 : x.buzzer.external_id
     );
 }
