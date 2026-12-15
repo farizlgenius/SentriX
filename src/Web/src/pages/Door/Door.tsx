@@ -378,11 +378,6 @@ const Door = () => {
   const [inputModule,setInputModule] = useState<string>("")
   const [outputModule,setOutputModule] = useState<string>("")
 
-  // value for store data 
-  let doorInSlot = -1;
-  let doorOutSlot = -1;
-  
-
 
   const fetchDevice = async () => {
     var res = await send.get(DeviceEndpoint.GET_LOCATION(locationGuid))
@@ -471,6 +466,8 @@ const Door = () => {
         let parsedRelayMetadata = null;
         let parsedRex0Metadata = null;
         let parsedRex1Metadata = null;
+        let parsedBgMetadata = null;
+        let parsedBuzzerMetadata = null;
 
         let readerIn = door.readers.find(x => x.readerDirection == ReaderDirection.In)?.metadata
         let readerOut = door.readers.find(x => x.readerDirection == ReaderDirection.Out)?.metadata
@@ -478,6 +475,8 @@ const Door = () => {
         let relay = door.relay?.metadata;
         let rex0 = door.rexes.length > 0 && door.rexes[0].metadata;
         let rex1 = door.rexes.length > 1 && door.rexes[1].metadata;
+        let bg = door.bg?.metadata;
+        let buzzer = door.buzzer?.metadata;
 
 
         parsedMetadata = door.metadata == undefined || door.metadata == "" ? "" : JSON.parse(door.metadata as string);
@@ -487,6 +486,8 @@ const Door = () => {
         parsedRelayMetadata = relay == "" || relay == undefined ? "" : JSON.parse(relay as string);
         parsedRex0Metadata = rex0 == "" || rex0 == undefined ? "" : JSON.parse(rex0 as string);
         parsedRex1Metadata = rex1 == "" || rex1 == undefined ? "" : JSON.parse(rex1 as string);
+        parsedBgMetadata = bg == "" || bg == undefined ? "" : JSON.parse(bg as string);
+        parsedBuzzerMetadata = buzzer == "" || buzzer == undefined ? "" : JSON.parse(buzzer as string);
 
         return {
           ...door,
@@ -521,7 +522,15 @@ const Door = () => {
               ...x,
               metadata: parsedRex1Metadata
             } : x
-          )
+          ),
+          bg: door.bg ? {
+            ...door.bg,
+            metadata:parsedBgMetadata
+          } : null,
+          buzzer: door.buzzer ? {
+            ...door.buzzer,
+            metadata:parsedBuzzerMetadata
+          } : null
 
         };
       });
@@ -1613,7 +1622,7 @@ const Door = () => {
           header={""}
           desc={""}
           isNext={isNext}
-          validateSteps={false}
+          validateSteps={true}
           submitOnEveryStep
           canSubmit={canSubmitDoor}
           submitHint={

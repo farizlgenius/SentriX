@@ -12,8 +12,8 @@ import Button from "../../components/ui/button/Button";
 import { useLocation } from "../../context/LocationContext";
 
 type ExtraProps = {
-  moduleOption:Options[]
-  timeOption:Options[]
+  moduleOption: Options[]
+  timeOption: Options[]
   fetchTime: (guid: string) => Promise<void>;
 };
 
@@ -25,16 +25,40 @@ const DoorBuzzerForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>
   handleClick,
   handleChange,
   timeOption,
-  fetchTime
+  fetchTime,
+  setIsNext
 }) => {
   const { locationGuid } = useLocation();
   const isFinished = dto.buzzer?.slotNo == undefined || dto.buzzer?.slotNo == -1;
-      const isReadOnly = type == FormType.INFO;
-      const isModuleSelected = dto.buzzer?.deviceModule.guid  == "" || dto.buzzer?.deviceModule  == undefined;
+  const isReadOnly = type == FormType.INFO;
+  const isModuleSelected = dto.buzzer?.deviceModule.guid == "" || dto.buzzer?.deviceModule == undefined;
 
-      useEffect(() => {
+  useEffect(() => {
     fetchTime(locationGuid);
   }, [])
+
+  useEffect(() => {
+    if (setIsNext) {
+      let isValid = false;
+      // .trim() ensures spaces aren't counted as valid input
+
+      // 2. Extract values safely, providing fallbacks if undefined
+      const moduleGuid = dto.buzzer?.deviceModule.guid || "";
+      const slotNo = dto.buzzer?.slotNo ?? -1;
+
+
+      if (dto.buzzer == null) {
+        isValid = true;
+      } else {
+        // 3. Perform the validation check safely
+        isValid = dto.buzzer?.timeZone?.guid !== null && moduleGuid.trim() !== "" && slotNo !== -1;
+        console.log(isValid)
+      }
+
+      setIsNext(isValid);
+
+    }
+  }, [dto.buzzer?.timeZone?.guid, dto.buzzer?.deviceModule.guid, setIsNext]);
 
 
   return (
@@ -42,7 +66,7 @@ const DoorBuzzerForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>
       <FormField>
         <Label htmlFor="buzzer.module">Buzzer - Module</Label>
         <Select
-        isString={true}
+          isString={true}
           disabled={isReadOnly || dto.device.guid == ""}
           name="buzzer.module"
           disabledMessage="Please select device"
@@ -51,29 +75,29 @@ const DoorBuzzerForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>
           onChange={(e) => {
             setDto((prev) => ({
               ...prev,
-              buzzer:{
-                slotNo:-1,
-                metadata:{
-                  driveMode:DriveMode.Normal,
-                  offlineMode:OfflineMode.NoChange,
-                  defaultPulse:1
+              buzzer: {
+                slotNo: -1,
+                metadata: {
+                  driveMode: DriveMode.Normal,
+                  offlineMode: OfflineMode.NoChange,
+                  defaultPulse: 1
                 },
-                deviceModule:{
-                  guid:e.target.value,
-                  name:null,
-                  vendor:null
+                deviceModule: {
+                  guid: e.target.value,
+                  name: null,
+                  vendor: null
                 },
-                timeZone:{
-                  guid:null,
-                  name:null,
-                  vendor:null
+                timeZone: {
+                  guid: null,
+                  name: null,
+                  vendor: null
                 },
-                guid:null
+                guid: null
               }
             }))
             handleChange(e)
           }
-            
+
           }
           className="dark:bg-dark-900"
           defaultValue={dto.buzzer?.deviceModule.guid ?? ""}
@@ -100,11 +124,11 @@ const DoorBuzzerForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>
           className="dark:bg-dark-900"
           defaultValue={dto.buzzer?.slotNo ?? -1}
         /> */}
-        <Button disabled={isReadOnly || isModuleSelected} name="select.slot" onClick={handleClick} variant={isFinished ? "primary" : "green" }>
+        <Button disabled={isReadOnly || isModuleSelected} name="select.slot" onClick={handleClick} variant={isFinished ? "primary" : "green"}>
           {isFinished ? "Select Slot" : "Selected"}
         </Button>
       </FormField>
-       <FormField>
+      <FormField>
         <Label htmlFor="relay.relayMode">Drive Mode</Label>
         <Select
           disabled={isReadOnly || dto.buzzer?.deviceModule.guid == "" || dto.buzzer?.deviceModule == undefined}
@@ -144,7 +168,7 @@ const DoorBuzzerForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>
       <FormField>
         <Label htmlFor="relay.relayMode">Offline Mode</Label>
         <Select
-         disabled={isReadOnly || dto.buzzer?.deviceModule.guid == "" || dto.buzzer?.deviceModule == undefined}
+          disabled={isReadOnly || dto.buzzer?.deviceModule.guid == "" || dto.buzzer?.deviceModule == undefined}
           disabledMessage="Please select module"
           name="strkMode"
           options={[
@@ -183,34 +207,34 @@ const DoorBuzzerForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>
         />
       </FormField>
       <FormField>
-          <Label htmlFor="rex0.MaskTimeZone">Time Zone</Label>
-          <Select
-            isString={true}
-            disabled={isReadOnly || dto.buzzer?.deviceModule.guid == "" || dto.buzzer?.deviceModule.guid == undefined}
-            name="rex0.MaskTimeZone"
-            disabledMessage="Please select module"
-            placeholder="Not set"
-            options={timeOption}
-            onChange={(e) =>
-              setDto(prev => ({
-                ...prev,
-                buzzer:prev.buzzer != null ? {
-                  ...prev.buzzer,
-                  timeZone:prev.buzzer.timeZone != null ? {
-                    guid:e.target.value,
-                    name:null,
-                    vendor:null
-                  } : prev.buzzer.timeZone
-                } :
+        <Label htmlFor="rex0.MaskTimeZone">Time Zone</Label>
+        <Select
+          isString={true}
+          disabled={isReadOnly || dto.buzzer?.deviceModule.guid == "" || dto.buzzer?.deviceModule.guid == undefined}
+          name="rex0.MaskTimeZone"
+          disabledMessage="Please select module"
+          placeholder="Not set"
+          options={timeOption}
+          onChange={(e) =>
+            setDto(prev => ({
+              ...prev,
+              buzzer: prev.buzzer != null ? {
+                ...prev.buzzer,
+                timeZone: prev.buzzer.timeZone != null ? {
+                  guid: e.target.value,
+                  name: null,
+                  vendor: null
+                } : prev.buzzer.timeZone
+              } :
                 prev.buzzer
-              }))
-            }
-            className="dark:bg-dark-900"
-            defaultValue={
-              dto.buzzer?.timeZone?.guid ?? ""
-            }
-          />
-        </FormField>
+            }))
+          }
+          className="dark:bg-dark-900"
+          defaultValue={
+            dto.buzzer?.timeZone?.guid ?? ""
+          }
+        />
+      </FormField>
     </div>
   );
 };

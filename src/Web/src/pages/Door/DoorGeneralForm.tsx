@@ -5,7 +5,6 @@ import { FormField } from "../../components/form/template/FormTemplate";
 import Label from "../../components/form/Label";
 import Input from "../../components/form/input/InputField";
 import Select from "../../components/form/Select";
-import { Vendor } from "../../enum/Vendor";
 import { DoorType } from "../../enum/DoorType";
 import { Options } from "../../model/Options";
 

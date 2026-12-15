@@ -59,8 +59,6 @@ const DoorInForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>> = 
       }
 
       if (moduleGuid !== "") {
-
-
         handleChange({
           target: {
             name: "readerIn.module",
