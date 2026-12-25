@@ -5,6 +5,8 @@ namespace Core.Infrastructure.Persistences.Entities;
 public sealed class CardFormat : BaseEntity
 {
       public short fac { get; set; } = -1;
+      public int offset {get; set; }
+      public short flag {get; set; }
       public short bits { get; set; }
       public short even_parity_len { get; set; }
       public short even_parity_loc { get; set; }
@@ -26,6 +28,8 @@ public sealed class CardFormat : BaseEntity
       {
             this.name = domain.Name;
             this.fac = domain.Fac;
+            this.offset = domain.Offset;
+            this.flag = domain.Flag;
             this.bits = domain.Bits;
             this.even_parity_len = domain.EvenParityLen;
             this.even_parity_loc = domain.EvenParityLoc;
@@ -37,7 +41,6 @@ public sealed class CardFormat : BaseEntity
             this.card_no_loc = domain.CardNoLoc;
             this.issue_code_len = domain.IssueCodeLen;
             this.issue_code_loc = domain.IssueCodeLoc;
-            metadata = domain.Metadata;
 
       }
 

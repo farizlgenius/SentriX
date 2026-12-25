@@ -989,6 +989,9 @@ namespace Core.Infrastructure.Migrations
                     b.Property<short>("fac_loc")
                         .HasColumnType("smallint");
 
+                    b.Property<short>("flag")
+                        .HasColumnType("smallint");
+
                     b.Property<Guid>("guid")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
@@ -1023,6 +1026,9 @@ namespace Core.Infrastructure.Migrations
                     b.Property<short>("odd_parity_loc")
                         .HasColumnType("smallint");
 
+                    b.Property<int>("offset")
+                        .HasColumnType("integer");
+
                     b.Property<DateTime>("updated_at")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone")
@@ -1051,6 +1057,7 @@ namespace Core.Infrastructure.Migrations
                             fac = (short)-1,
                             fac_len = (short)0,
                             fac_loc = (short)-1,
+                            flag = (short)0,
                             guid = new Guid("356b51d4-5650-4ef9-821b-bf38eb4ec2db"),
                             is_active = true,
                             is_default = false,
@@ -1061,6 +1068,7 @@ namespace Core.Infrastructure.Migrations
                             name = "26-bit Wiegand",
                             odd_parity_len = (short)0,
                             odd_parity_loc = (short)-1,
+                            offset = 0,
                             updated_at = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
@@ -1076,6 +1084,7 @@ namespace Core.Infrastructure.Migrations
                             fac = (short)-1,
                             fac_len = (short)0,
                             fac_loc = (short)-1,
+                            flag = (short)0,
                             guid = new Guid("f04c1839-991d-4f13-be52-4a057d30af68"),
                             is_active = true,
                             is_default = false,
@@ -1086,6 +1095,7 @@ namespace Core.Infrastructure.Migrations
                             name = "32-bit Wiegand",
                             odd_parity_len = (short)0,
                             odd_parity_loc = (short)-1,
+                            offset = 0,
                             updated_at = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
@@ -1101,6 +1111,7 @@ namespace Core.Infrastructure.Migrations
                             fac = (short)-1,
                             fac_len = (short)0,
                             fac_loc = (short)-1,
+                            flag = (short)0,
                             guid = new Guid("2ec6aa6c-dd76-4b3a-98b3-e8b5ecff0d1e"),
                             is_active = true,
                             is_default = false,
@@ -1111,6 +1122,7 @@ namespace Core.Infrastructure.Migrations
                             name = "37-bit Wiegand",
                             odd_parity_len = (short)0,
                             odd_parity_loc = (short)-1,
+                            offset = 0,
                             updated_at = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         });
                 });
@@ -1438,7 +1450,7 @@ namespace Core.Infrastructure.Migrations
                         new
                         {
                             id = 29,
-                            entity = "CARD_FORMAT",
+                            entity = "CARDFORMAT",
                             guid = new Guid("00000000-0000-0000-0000-000000000000")
                         },
                         new

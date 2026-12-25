@@ -31,7 +31,7 @@ public enum EntityType
       MONITOR_GROUP,
       AREA,
       WEB,
-      CARD_FORMAT,
+      CARDFORMAT,
       ACTION,
       ALERT,
       ALERT_LEVEL,

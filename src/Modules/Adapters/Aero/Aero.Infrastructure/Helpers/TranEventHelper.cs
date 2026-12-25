@@ -340,15 +340,33 @@ public static class TranEventHelper
                   case (short)tranType.tranTypeCardBcd:
                         return TypeCardBcdRemark(msg.tran.tran_code, msg.tran.c_bcd.digit_count, msg.tran.c_bcd.bcd_array);
                   case (short)tranType.tranTypeCardFull:
-                  case (short)tranType.tranTypeDblCardFull:
-                  case (short)tranType.tranTypeI64CardFull:
-                  case (short)tranType.tranTypeI64CardFullIc32:
                         return TypeCardFullRemark(
                               msg.tran.tran_code,
                               msg.tran.c_full.facility_code,
                               msg.tran.c_full.cardholder_id,
                               msg.tran.c_full.issue_code,
                               msg.tran.c_full.floor_number);
+                  case (short)tranType.tranTypeDblCardFull:
+                        return TypeCardFullRemark(
+                              msg.tran.tran_code,
+                              msg.tran.c_fulldbl.facility_code,
+                              msg.tran.c_fulldbl.cardholder_id,
+                              msg.tran.c_fulldbl.issue_code,
+                              msg.tran.c_fulldbl.floor_number);
+                  case (short)tranType.tranTypeI64CardFull:
+                        return TypeCardFullRemark(
+                              msg.tran.tran_code,
+                              msg.tran.c_fulli64.facility_code,
+                              msg.tran.c_fulli64.cardholder_id,
+                              msg.tran.c_fulli64.issue_code,
+                              msg.tran.c_fulli64.floor_number);
+                  case (short)tranType.tranTypeI64CardFullIc32:
+                        return TypeCardFullRemark(
+                              msg.tran.tran_code,
+                              msg.tran.c_fulli64i32.facility_code,
+                              msg.tran.c_fulli64i32.cardholder_id,
+                              msg.tran.c_fulli64i32.issue_code,
+                              msg.tran.c_fulli64i32.floor_number);
                   case (short)tranType.tranTypeCardID:
                   case (short)tranType.tranTypeDblCardID:
                   case (short)tranType.tranTypeI64CardID:
@@ -445,7 +463,7 @@ public static class TranEventHelper
             }
       }
 
-      private static string TypeCardFullRemark(int Code,int Fac,int Card,short IssueCode,short Floor)
+      private static string TypeCardFullRemark(int Code,int Fac,double Card,int IssueCode,short Floor)
       {
             switch (Code)
             {

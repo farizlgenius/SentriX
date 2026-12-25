@@ -10,7 +10,7 @@ public interface ICardFormatRepository
             short scpId,
             short cfmtNo,
             short fac,
-            short offset,
+            int offset,
             short functionId,
             short flags,
             short bits,

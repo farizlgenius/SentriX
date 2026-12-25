@@ -6,6 +6,8 @@ public sealed record UpdateCardFormatDto(
       Guid Guid,
       string Name,
       short Fac,
+      int Offset,
+      short Flag,
       short Bits,
       short EvenParityLen,
       short EvenParityLoc,

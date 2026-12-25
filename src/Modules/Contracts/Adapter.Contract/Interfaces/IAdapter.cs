@@ -1,4 +1,5 @@
 using System;
+using Core.Contract.Interfaces;
 using SharedKernel.Enums;
 
 
@@ -20,5 +21,6 @@ public interface IAdapter
       IMonitorGroupAdapter MonitorGroup {get; }
       ITriggerAdapter Trigger {get; }
       IProcedureAdapter Procedure {get; }
+      ICardformatAdapter Cardformat {get;}
       // ISettingAdapter Setting {get;}
 }

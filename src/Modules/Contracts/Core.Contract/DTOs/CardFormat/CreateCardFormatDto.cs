@@ -7,6 +7,8 @@ namespace Core.Contract.DTOs.CardFormat;
 public sealed record CreateCardFormatDto(
       string Name,
       short Fac,
+      int Offset,
+      short Flag,
       short Bits,
       short EvenParityLen,
       short EvenParityLoc,

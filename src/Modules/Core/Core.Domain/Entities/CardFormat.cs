@@ -7,6 +7,8 @@ public sealed class CardFormat : BaseDomain
 {
       public string Name { get; set; } = string.Empty;
       public short Fac { get; set; }
+      public int Offset { get; set; }
+      public short Flag {get; set; }
       public short Bits { get; set; }
       public short EvenParityLen { get; set; }
       public short EvenParityLoc { get; set; }
@@ -18,13 +20,12 @@ public sealed class CardFormat : BaseDomain
       public short CardNoLoc { get; set; }
       public short IssueCodeLen { get; set; }
       public short IssueCodeLoc { get; set; } 
-      public string Metadata {get; set; } = string.Empty;
-
-
 
       public CardFormat(
             string name, 
-            short fac, 
+            short fac,
+            int offset,
+            short flag, 
             short bits, 
             short peLn, 
             short peLoc, 
@@ -36,13 +37,16 @@ public sealed class CardFormat : BaseDomain
             short chLoc, 
             short icLn, 
             short icLoc,
-            string metadata
+            short externalId
             ) : base(
-                  Guid.NewGuid()
+                  Guid.NewGuid(),
+                  externalId
             )
       {
             Name = name;
             Fac = fac;
+            Offset = offset;
+            Flag = flag;
             Bits = bits;
             EvenParityLen = peLn;
             EvenParityLoc = peLoc;
@@ -54,7 +58,5 @@ public sealed class CardFormat : BaseDomain
             CardNoLoc = chLoc;
             IssueCodeLen = icLn;
             IssueCodeLoc = icLoc;
-            Metadata = metadata;
-
       }
 }

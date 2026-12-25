@@ -1,4 +1,5 @@
 using Core.Application.Interfaces;
+using Core.Contract.DTOs;
 using Core.Contract.DTOs.CardFormat;
 using Core.Domain.Entities;
 using Core.Infrastructure.Persistences;
@@ -16,6 +17,8 @@ d => new Persistences.Entities.CardFormat(d),
     en.name = dom.Name;
     en.bits = dom.Bits;
     en.fac = dom.Fac;
+    en.offset = dom.Offset;
+    en.flag = dom.Flag;
     en.even_parity_len = dom.EvenParityLen;
     en.even_parity_loc = dom.EvenParityLoc;
     en.odd_parity_len = dom.OddParityLen;
@@ -37,30 +40,9 @@ CardFormatProjections.ToCommand
       {
             return await Context.CardFormats
                   .AsNoTracking()
-                  .Select(x => new CardFormatDto(
-                        x.guid,
-                        x.name,
-                        x.fac,
-                        x.bits,
-                        x.even_parity_len,
-                        x.even_parity_loc,
-                        x.odd_parity_len,
-                        x.odd_parity_loc,
-                        x.fac_len,
-                        x.fac_loc,
-                        x.card_no_len,
-                        x.card_no_loc,
-                        x.issue_code_len,
-                        x.issue_code_loc,
-                        x.is_active,
-                        x.is_default
-                  )).ToArrayAsync();
+                  .Select(CardFormatProjections.ToDto).ToArrayAsync(cancellationToken: ct);
       }
-
-
-
-
-
+      
       public async Task<Pagination<CardFormatDto>> GetPaginationAsync(PaginationParams param, CancellationToken ct = default)
       {
             return await base.GetPaginationAsync(
@@ -70,9 +52,31 @@ CardFormatProjections.ToCommand
                   ct:ct);
       }
 
+      public async Task<bool> IsAnyAsync(CardFormat domain, CancellationToken ct = default)
+      {
+            return await Context.CardFormats
+                  .AsNoTracking()
+                  .AnyAsync(
+                        x => 
+                        x.name == domain.Name &&
+                        x.fac == domain.Fac &&
+                        x.bits == domain.Bits &&
+                        x.offset == domain.Offset &&
+                        x.flag == domain.Flag &&
+                        x.even_parity_len == domain.EvenParityLen &&
+                        x.even_parity_loc == domain.EvenParityLoc &&
+                        x.odd_parity_len == domain.OddParityLen &&
+                        x.odd_parity_loc == domain.OddParityLoc &&
+                        x.fac_len == domain.FacLen && 
+                        x.fac_loc == domain.FacLoc &&
+                        x.card_no_len == domain.CardNoLen &&
+                        x.card_no_loc == domain.CardNoLoc &&
+                        x.issue_code_len == domain.IssueCodeLen &&
+                        x.issue_code_loc == domain.IssueCodeLoc 
+                  );
+      }
 
-
-      public Task<bool> IsAnyRelatedEntitiesAsync(Guid guid, CancellationToken ct = default)
+      public async Task<bool> IsAnyRelatedEntitiesAsync(Guid guid, CancellationToken ct = default)
       {
             throw new NotImplementedException();
       }

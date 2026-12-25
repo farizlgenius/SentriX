@@ -83,6 +83,7 @@ public static class AeroDependencyInjection
     services.AddScoped<ITimeAdapter,TimeService>();
 
     // CardFormat
+    services.AddScoped<ICardformatAdapter,CardformatService>();
     services.AddScoped<ICardFormatRepository,CardFormatRepository>();
 
 

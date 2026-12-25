@@ -10,7 +10,7 @@ namespace Aero.Infrastructure.Repositories;
 
 public sealed class CardFormatRepository(IBaseRepository repo,ILogger<CardFormatRepository> logger) : ICardFormatRepository
 {
-      public CommandResponse CardFormatterConfiguration(string mac, short scpId, short cfmtNo, short fac, short offset, short functionId, short flags, short bits, short peLn, short peLoc, short poLn, short poLoc, short fcLn, short fcLoc, short chLn, short chLoc, short icLn, short icLoc)
+      public CommandResponse CardFormatterConfiguration(string mac, short scpId, short cfmtNo, short fac, int offset, short functionId, short flags, short bits, short peLn, short peLoc, short poLn, short poLoc, short fcLn, short fcLoc, short chLn, short chLoc, short icLn, short icLoc)
       {
             CC_SCP_CFMT c = new CC_SCP_CFMT();
             c.lastModified = 0;

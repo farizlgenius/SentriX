@@ -2698,7 +2698,7 @@ public sealed class CoreDbContext(DbContextOptions<CoreDbContext> options) : DbC
                         new CoreEntity { id = 26, entity = SharedKernel.Enums.EntityType.MONITOR_GROUP },
                         new CoreEntity { id = 27, entity = SharedKernel.Enums.EntityType.AREA },
                         new CoreEntity { id = 28, entity = SharedKernel.Enums.EntityType.WEB },
-                        new CoreEntity { id = 29, entity = SharedKernel.Enums.EntityType.CARD_FORMAT },
+                        new CoreEntity { id = 29, entity = SharedKernel.Enums.EntityType.CARDFORMAT },
                         new CoreEntity { id = 30, entity = SharedKernel.Enums.EntityType.ACTION },
                         new CoreEntity { id = 31, entity = SharedKernel.Enums.EntityType.ALERT },
                         new CoreEntity { id = 32, entity = SharedKernel.Enums.EntityType.ALERT_LEVEL },

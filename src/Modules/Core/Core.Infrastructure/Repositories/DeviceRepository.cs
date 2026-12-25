@@ -1,5 +1,6 @@
 using System.IO.Compression;
 using Core.Application.Interfaces;
+using Core.Contract.DTOs;
 using Core.Contract.DTOs.Device;
 using Core.Contract.DTOs.DeviceModule;
 using Core.Contract.DTOs.Role;
@@ -268,5 +269,24 @@ public sealed class DeviceRepository(CoreDbContext context) : BaseRepository<Per
             return await Context.Devices
                   .AsNoTracking()
                   .AnyAsync(x => x.external_id == externalId,ct);
+      }
+
+      public async Task<IEnumerable<CommandDetailDto>> GetAllCommandDetailListAsync(CancellationToken ct = default)
+      {
+            return await Context.Devices
+                  .AsNoTracking()
+                  .Select(x => new CommandDetailDto(
+                        x.id,
+                        x.external_id ?? -1,
+                        x.mac,
+                        x.ip,
+                        -1,
+                        -1,
+                        x.vendor,
+                        x.location_id,
+                        x.id,
+                        x.external_id,
+                        -1
+                  )).ToArrayAsync(ct);
       }
 }

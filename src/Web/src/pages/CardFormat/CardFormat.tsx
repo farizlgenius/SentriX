@@ -24,7 +24,7 @@ export const CARDFORMAT_KEY: string[] = ["name", "fac", "bits"];
 
 const CardFormat = () => {
   const { toggleToast } = useToast();
-  const { locationGuid: locationId } = useLocation();
+  const { locationGuid } = useLocation();
   const { filterPermission } = useAuth();
   const {
     setCreate,
@@ -40,26 +40,23 @@ const CardFormat = () => {
   const [refresh, setRefresh] = useState(false);
   const toggleRefresh = () => setRefresh(!refresh);
   const defaultDto: CardFormatDto = {
+    guid: "",
     name: "",
     fac: -1,
-    offset: 0,
     bits: 0,
-    peLn: 0,
-    peLoc: -1,
-    poLn: 0,
-    poLoc: -1,
-    fcLn: 0,
-    fcLoc: -1,
-    chLn: 0,
-    chLoc: -1,
-    icLn: 0,
-    icLoc: -1,
-    locationId: locationId,
-    isActive: false,
-    id: 0,
-    isDefault: false,
-    functionId: 0,
-    flag: 0,
+    EvenParityLen: 0,
+    EvenParityLoc: -1,
+    OddParityLen: 0,
+    OddParityLoc: -1,
+    FacLen: 0,
+    FacLoc: -1,
+    CardNoLen: 0,
+    CardNoLoc: -1,
+    IssueCodeLen: 0,
+    issueCodeLoc: -1,
+    metadata:null,
+    isActive: true,
+    isDefault: false
   };
 
   const [formType, setFormType] = useState<FormType>(FormType.CREATE);
@@ -82,9 +79,9 @@ const CardFormat = () => {
           setInfo(true);
         }
         setConfirmRemove(() => async () => {
-          var data: number[] = [];
+          var data: string[] = [];
           selectedObjects.map(async (a: CardFormatDto) => {
-            data.push(a.id);
+            data.push(a.guid);
           });
           var res = await send.post(CardFormatEndpoint.DELETE_RANGE, data);
           if (
@@ -160,7 +157,7 @@ const CardFormat = () => {
 
   const handleRemove = (data: CardFormatDto) => {
     setConfirmRemove(() => async () => {
-      const res = await send.delete(CardFormatEndpoint.DELETE(data.id));
+      const res = await send.delete(CardFormatEndpoint.DELETE(data.guid));
       if (Helper.handleToastByResCode(res, CardFormatToast.DELETE, toggleToast))
         toggleRefresh();
     });
@@ -175,7 +172,7 @@ const CardFormat = () => {
   const fetchData = async (
     pageNumber: number,
     pageSize: number,
-    locationId?: number,
+    locationGuid?: string,
     search?: string,
     startDate?: string,
     endDate?: string,
@@ -184,7 +181,7 @@ const CardFormat = () => {
       CardFormatEndpoint.PAGINATION(
         pageNumber,
         pageSize,
-        locationId,
+        locationGuid,
         search,
         startDate,
         endDate,
@@ -210,8 +207,7 @@ const CardFormat = () => {
           dto={cardFormatDto}
           setDto={setCardFormatDto}
           type={formType}
-          handleClick={handleClick}
-        />
+          handleClick={handleClick} handleChange={()=>{}}        />
       ),
     },
   ];
@@ -219,7 +215,7 @@ const CardFormat = () => {
     <>
       <PageBreadcrumb pageTitle="Card Format Configuration" />
       {form ? (
-        <BaseForm tabContent={content} />
+        <BaseForm tabContent={content} type={formType} />
       ) : (
         <BaseTable<CardFormatDto>
           headers={CARDFORMAT_TABLE_HEAD}
@@ -234,7 +230,7 @@ const CardFormat = () => {
           permission={filterPermission(FeatureId.setting)}
           refresh={refresh}
           fetchData={fetchData}
-          locationGuid={locationId}
+          locationGuid={locationGuid}
         />
       )}
     </>

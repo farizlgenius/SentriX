@@ -12,6 +12,8 @@ public static class CardFormatProjections
             x.guid,
             x.name,
             x.fac,
+            x.offset,
+            x.flag,
             x.bits,
             x.even_parity_len,
             x.even_parity_loc,

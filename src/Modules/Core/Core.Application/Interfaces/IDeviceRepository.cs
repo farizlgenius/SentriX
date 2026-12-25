@@ -1,3 +1,4 @@
+using Core.Contract.DTOs;
 using Core.Contract.DTOs.Device;
 using Core.Domain.Entities;
 using SharedKernel.Domain;
@@ -22,5 +23,6 @@ public interface IDeviceRepository : IRepository<DeviceDto, Device>
       Task<IEnumerable<OptionDto>> GetOptionByLocationAsync(Guid guid, CancellationToken ct = default);
       Task UpdateExternalIdByMacAsync(string mac,short externalId,CancellationToken ct = default);
       Task<bool> IsAnyDeviceExeternalIdAsync(short externalId,CancellationToken ct = default);
+      Task<IEnumerable<CommandDetailDto>> GetAllCommandDetailListAsync(CancellationToken ct = default);
      
 }

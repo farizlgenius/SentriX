@@ -28,6 +28,7 @@ public sealed class AeroAdapter : IAdapter
       public IMonitorGroupAdapter MonitorGroup {get; }
       public ITriggerAdapter Trigger {get;}
       public IProcedureAdapter Procedure {get; }
+      public ICardformatAdapter Cardformat {get; }
 
       public AeroAdapter(
             IDeviceAdapter devices,
@@ -42,7 +43,8 @@ public sealed class AeroAdapter : IAdapter
             IAreaAdapter area,
             IMonitorGroupAdapter monitorGroup,
             ITriggerAdapter trigger,
-            IProcedureAdapter procedure
+            IProcedureAdapter procedure,
+            ICardformatAdapter cardformat
             // IAeroSettingAdapter setting
       )
       {
@@ -59,6 +61,7 @@ public sealed class AeroAdapter : IAdapter
             MonitorGroup = monitorGroup;
             Trigger = trigger;
             Procedure = procedure;
+            Cardformat = cardformat;
             // Setting = setting;
       }
 }

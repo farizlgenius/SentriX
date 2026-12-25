@@ -74,7 +74,7 @@ public sealed class DoorRepository(CoreDbContext context) : BaseRepository<Persi
      .AsNoTracking()
      .Where(x => x.external_id == externalId && x.device.mac == mac && x.device.vendor == vendor)
      .Select(x => x.name)
-     .FirstOrDefaultAsync(ct) ?? string.Empty;
+     .FirstOrDefaultAsync(ct) ?? MessageConstant.UNKNOWN;
   }
 
   public async Task<IEnumerable<DoorDto>> GetByMacAsync(string mac, CancellationToken ct = default)
@@ -404,5 +404,21 @@ private void SyncRelay(Persistences.Entities.Door en, Relay? domRelay)
     en.buzzer.buzzer_on_trigger_externalId = domBuzzer.BuzzerOnTriggerExternalId;
   }
 
-  
+      public async Task<string> GetBreakGlassNameByExternalIdAndMacAndVendorQuery(short externalId, string mac, Vendor vendor, CancellationToken ct = default)
+      {
+          return await Context.BreakGlasses
+            .AsNoTracking()
+            .Where(x => x.external_id == externalId && x.door.device.mac == mac && x.door.device.vendor == vendor)
+            .Select(x => x.name)
+            .FirstOrDefaultAsync(ct) ?? MessageConstant.UNKNOWN;
+      }
+
+      public async Task<string> GetBuzzerNameByExternalIdAndMacAndVendorQuery(short externalId, string mac, Vendor vendor, CancellationToken ct = default)
+      {
+          return await Context.Buzzers
+            .AsNoTracking()
+            .Where(x => x.external_id == externalId && x.door.device.mac == mac && x.door.device.vendor == vendor)
+            .Select(x => x.name)
+            .FirstOrDefaultAsync(ct) ?? MessageConstant.UNKNOWN;
+      }
 }

@@ -68,10 +68,10 @@ const CardFormatForm: React.FC<PropsWithChildren<FormProp<CardFormatDto>>> = ({ 
 
   useEffect(() => {
     setCards(prev => prev.map(a => ({...a, 
-      odd: a.num >= Number(dto.poLoc) && a.num < Number(dto.poLoc) + Number(dto.poLn) && dto.poLoc > -1 ? true : false,
-      even: a.num >= Number(dto.peLoc) && a.num < Number(dto.peLoc) + Number(dto.peLn) && dto.peLoc > -1 ? true : false, 
-      fac: a.num >= Number(dto.fcLoc) && a.num < Number(dto.fcLoc) + Number(dto.fcLn) && dto.fcLoc > -1 ? true : false, 
-      data: a.num >= Number(dto.chLoc) && a.num < Number(dto.chLoc) + Number(dto.chLn) && dto.chLoc > -1 ? true : false, 
+      odd: a.num >= Number(dto.OddParityLoc) && a.num < Number(dto.OddParityLoc) + Number(dto.OddParityLen) && dto.OddParityLoc > -1 ? true : false,
+      even: a.num >= Number(dto.EvenParityLoc) && a.num < Number(dto.EvenParityLoc) + Number(dto.EvenParityLen) && dto.EvenParityLoc > -1 ? true : false, 
+      fac: a.num >= Number(dto.FacLoc) && a.num < Number(dto.FacLoc) + Number(dto.FacLen) && dto.FacLoc > -1 ? true : false, 
+      data: a.num >= Number(dto.CardNoLoc) && a.num < Number(dto.CardNoLoc) + Number(dto.CardNoLen) && dto.CardNoLoc > -1 ? true : false, 
     })))
   }, [dto])
 
@@ -103,11 +103,11 @@ const CardFormatForm: React.FC<PropsWithChildren<FormProp<CardFormatDto>>> = ({ 
       <div className="flex justify-center flex-col gap-6 sm:flex-row sm:gap-8">
         <div className='flex flex-col gap-1'>
           <Label htmlFor="name">Name</Label>
-          <Input disabled={type == FormType.INFO} name="name" type="text" id="cardFormatName" onChange={handleChange} value={dto.name}/>
+          <Input disabled={type == FormType.INFO} name="name" type="text" id="name" onChange={handleChange} value={dto.name}/>
         </div>
         <div className='flex flex-col gap-1'>
-          <Label htmlFor="facility">Facility</Label>
-          <Input disabled={type == FormType.INFO} name="facility" type="text" id="cardFormatName" onChange={handleChange} value={dto.fac}  />
+          <Label htmlFor="fac">Facility</Label>
+          <Input disabled={type == FormType.INFO} name="fac" type="text" id="fac" onChange={handleChange} value={dto.fac}  />
         </div>
         <div className='flex flex-col gap-1'>
           <Label htmlFor="bits">Bits</Label>
@@ -123,12 +123,12 @@ const CardFormatForm: React.FC<PropsWithChildren<FormProp<CardFormatDto>>> = ({ 
               </h3>
             </div>
             <div className='flex flex-col gap-1'>
-              <Label htmlFor="poLoc">Start</Label>
-              <Input disabled={type == FormType.INFO} className='w-20' name="poLoc" type="number" id="poLoc" onChange={handleChange} value={dto.poLoc} defaultValue={dto.poLoc} />
+              <Label htmlFor="OddParityLoc">Start</Label>
+              <Input disabled={type == FormType.INFO} className='w-20' name="OddParityLoc" type="number" id="OddParityLoc" onChange={handleChange} value={dto.OddParityLoc} defaultValue={dto.OddParityLoc} />
             </div>
             <div className='flex flex-col gap-1'>
-              <Label htmlFor="poLn">Length</Label>
-              <Input disabled={type == FormType.INFO} className='w-20' name="poLn" type="number" id="poLn" onChange={handleChange} value={dto.poLn} defaultValue={dto.poLn} />
+              <Label htmlFor="OddParityLen">Length</Label>
+              <Input disabled={type == FormType.INFO} className='w-20' name="OddParityLen" type="number" id="OddParityLen" onChange={handleChange} value={dto.OddParityLen} defaultValue={dto.OddParityLen} />
             </div>
           </div>
         </div >
@@ -140,12 +140,12 @@ const CardFormatForm: React.FC<PropsWithChildren<FormProp<CardFormatDto>>> = ({ 
               </h3>
             </div>
             <div className='flex flex-col gap-1'>
-              <Label htmlFor="peLoc">Start</Label>
-              <Input disabled={type == FormType.INFO} className='w-20' name="peLoc" type="number" id="cardFormatName" onChange={handleChange} value={dto.peLoc} />
+              <Label htmlFor="EvenParityLoc">Start</Label>
+              <Input disabled={type == FormType.INFO} className='w-20' name="EvenParityLoc" type="number" id="EvenParityLoc" onChange={handleChange} value={dto.EvenParityLoc} />
             </div>
             <div className='flex flex-col gap-1'>
-              <Label htmlFor="peLn">Length</Label>
-              <Input disabled={type == FormType.INFO} className='w-20' name="peLn" type="number" id="peLn" onChange={handleChange} value={dto.peLn} />
+              <Label htmlFor="EvenParityLen">Length</Label>
+              <Input disabled={type == FormType.INFO} className='w-20' name="EvenParityLen" type="number" id="EvenParityLen" onChange={handleChange} value={dto.EvenParityLen} />
             </div>
           </div>
         </div>
@@ -159,12 +159,12 @@ const CardFormatForm: React.FC<PropsWithChildren<FormProp<CardFormatDto>>> = ({ 
               </h3>
             </div>
             <div className='flex flex-col gap-1'>
-              <Label htmlFor="fcLoc">Start</Label>
-              <Input disabled={type == FormType.INFO} className='w-20' name="fcLoc" type="number" id="fcLoc" onChange={handleChange} value={dto.fcLoc} />
+              <Label htmlFor="FacLoc">Start</Label>
+              <Input disabled={type == FormType.INFO} className='w-20' name="FacLoc" type="number" id="FacLoc" onChange={handleChange} value={dto.FacLoc} />
             </div>
             <div className='flex flex-col gap-1'>
-              <Label htmlFor="fcLn">Length</Label>
-              <Input disabled={type == FormType.INFO} className='w-20' name="fcLn" type="number" id="fcLn" onChange={handleChange} value={dto.fcLn} />
+              <Label htmlFor="FacLen">Length</Label>
+              <Input disabled={type == FormType.INFO} className='w-20' name="FacLen" type="number" id="FacLen" onChange={handleChange} value={dto.FacLen} />
             </div>
           </div>
 
@@ -177,12 +177,12 @@ const CardFormatForm: React.FC<PropsWithChildren<FormProp<CardFormatDto>>> = ({ 
               </h3>
             </div>
             <div className='flex flex-col gap-1'>
-              <Label htmlFor="chLoc">Start</Label>
-              <Input disabled={type == FormType.INFO} className='w-20' name="chLoc" type="number" id="chLoc" onChange={handleChange} value={dto.chLoc} defaultValue={dto.chLoc} />
+              <Label htmlFor="CardNoLoc">Start</Label>
+              <Input disabled={type == FormType.INFO} className='w-20' name="CardNoLoc" type="number" id="CardNoLoc" onChange={handleChange} value={dto.CardNoLoc} defaultValue={dto.CardNoLoc} />
             </div>
             <div className='flex flex-col gap-1'>
-              <Label htmlFor="chLn">Length</Label>
-              <Input disabled={type == FormType.INFO} className='w-20' name="chLn" type="number" id="chLn" onChange={handleChange} value={dto.chLn} defaultValue={dto.chLn} />
+              <Label htmlFor="CardNoLen">Length</Label>
+              <Input disabled={type == FormType.INFO} className='w-20' name="CardNoLen" type="number" id="CardNoLen" onChange={handleChange} value={dto.CardNoLen} defaultValue={dto.CardNoLen} />
             </div>
           </div>
 

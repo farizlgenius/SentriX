@@ -37,3 +37,4 @@ D:\aero\SentriX\src\SharedKernel\obj\Debug\net10.0\SharedKernel.dll
 D:\aero\SentriX\src\SharedKernel\obj\Debug\net10.0\refint\SharedKernel.dll
 D:\aero\SentriX\src\SharedKernel\obj\Debug\net10.0\SharedKernel.pdb
 D:\aero\SentriX\src\SharedKernel\obj\Debug\net10.0\ref\SharedKernel.dll
+D:\aero\SentriX\src\SharedKernel\obj\Debug\net10.0\SharedKe.80CED6BF.Up2Date
