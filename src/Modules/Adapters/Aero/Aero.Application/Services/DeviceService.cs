@@ -404,9 +404,9 @@ public sealed class DeviceService(
                         (short)deviceExternalId,
                         (short)cfmtId,
                         cfmt.Fac,
-                        0,
+                        cfmt.Offset,
                         1,
-                        0,
+                        cfmt.Flag,
                         cfmt.Bits,
                         cfmt.EvenParityLen,
                         cfmt.EvenParityLoc,
@@ -572,7 +572,7 @@ public sealed class DeviceService(
                   if (d.Buzzer != null)
                   {
                         var moduleId = await bus.QueryAsync(new DeviceModuleExternalIdByGuidQuery(d.Buzzer.DeviceModule.Guid ?? Guid.Empty),ct);
-                        var outputId = await bus.QueryAsync(new OutputExternalIdByGuidQuery(d.Guid),ct);
+                        var outputId = await bus.QueryAsync(new BuzzerExternalIdByGuidQuery(d.Buzzer.Guid ?? Guid.Empty),ct);
 
                         var meta = JsonHelper.Deserialize<OutputMetadata>(d.Buzzer.Metadata);
                         if (meta == null)
@@ -608,7 +608,7 @@ public sealed class DeviceService(
                   if (d.Bg != null)
                   {
                         var moduleId = await bus.QueryAsync(new DeviceModuleExternalIdByGuidQuery(d.Bg.DeviceModule.Guid ?? Guid.Empty),ct);
-                        var inputId = await bus.QueryAsync(new InputExternalIdByGuidQuery(d.Guid),ct);
+                        var inputId = await bus.QueryAsync(new BreakGlassExternalIdByGuidQuery(d.Bg.Guid ?? Guid.Empty),ct);
 
                         var meta = JsonHelper.Deserialize<BgMetadata>(d.Bg.Metadata);
                         if (meta == null)
@@ -694,7 +694,7 @@ public sealed class DeviceService(
                   // Door Configuration
                   short spare = 0x00;
                   short accessFlag = 0x00;
-                  DoorMetadata doorMetadata = new DoorMetadata();
+                  DoorMetadata doorMetadata = new();
 
                   if (!string.IsNullOrWhiteSpace(d.Metadata))
                   {

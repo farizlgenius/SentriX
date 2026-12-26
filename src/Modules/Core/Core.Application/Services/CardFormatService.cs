@@ -90,7 +90,7 @@ public sealed class CardFormatService(
 
             foreach(var dev in devs)
             {
-                  await adapter.GetAdapter(dev.Vendor).Cardformat.AddAsync(
+                  await adapter.GetAdapter(dev.Vendor).Cardformat.DeleteAsync(
                         dev.DeviceMac,
                         dev.DeviceIp,
                         (short)dev.DeviceId,

@@ -1,3 +1,4 @@
+using System.Numerics;
 using System.Text;
 using Aero.Application.Helpers;
 using Aero.Domain.Entities;
@@ -443,27 +444,28 @@ public static class TranEventHelper
             switch (Code)
             {
                   case 1:
-                        return $"Invalid card format, Bit: {bit}, Data: {UtilitiesHelper.ByteToHexStr(arr)}";
+                        return $"Invalid card format, Bit: {bit}";
                   default:
                         return string.Empty;
             }
 
       }
+
 
       private static string TypeCardBcdRemark(int Code, int digit, byte[] arr)
       {
             switch (Code)
             {
                   case 1:
-                        return $"Invalid card format,forward read, Digit: {digit}, Data: {UtilitiesHelper.ByteToHexStr(arr)}";
+                        return $"Invalid card format,forward read, Digit: {digit}";
                   case 2:
-                        return $"Invalid card format,reverse read, Digit: {digit}, Data: {UtilitiesHelper.ByteToHexStr(arr)}";
+                        return $"Invalid card format,reverse read, Digit: {digit}";
                   default:
                         return string.Empty;
             }
       }
 
-      private static string TypeCardFullRemark(int Code,int Fac,double Card,int IssueCode,short Floor)
+      private static string TypeCardFullRemark(int Code, int Fac, double Card, int IssueCode, short Floor)
       {
             switch (Code)
             {

@@ -29,7 +29,7 @@ const DoorInForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>> = 
   handleClick,
   setIsNext
 }) => {
-  const [readerType, setReaderType] = useState<ReaderType>(ReaderType.wiegand);
+  const [readerType, setReaderType] = useState<ReaderMode>(ReaderMode.wiegand);
   const isFinished = dto.readers.find(x => x.readerDirection == ReaderDirection.In)?.slotNo == -1 || dto.readers.find(x => x.readerDirection == ReaderDirection.In)?.slotNo == undefined ;
   const isReadOnly = type == FormType.INFO;
   const isModuleSelected = dto.readers.find(x => x.readerDirection == ReaderDirection.In)?.deviceModule.guid  == "" || dto.readers.find(x => x.readerDirection == ReaderDirection.In)?.deviceModule  == undefined;
@@ -48,6 +48,10 @@ const DoorInForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>> = 
       const slotNo = readerIn?.slotNo ?? -1;
       const address = (readerIn?.metadata as AeroReaderMetadata)?.address ?? -1;
       const baudrate = (readerIn?.metadata as AeroReaderMetadata)?.baudrate ?? -1;
+
+      if(type == FormType.INFO || type == FormType.UPDATE){
+        setReaderType(readerIn?.mode ?? ReaderMode.wiegand)
+      }
 
       if (dto.device.guid !== "") {
         handleChange({
@@ -161,7 +165,9 @@ const DoorInForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>> = 
             }))
           }}
           className="dark:bg-dark-900"
-          defaultValue={readerType}
+          defaultValue={
+            dto.readers.find(x => x.readerDirection == ReaderDirection.In)?.mode
+          }
         />
       </FormField>
 
@@ -187,7 +193,7 @@ const DoorInForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps>> = 
           {isFinished ? "Select Slot" : "Selected"}
         </Button>
       </FormField>
-      {readerType == ReaderType.odsp && (
+      {readerType == ReaderMode.osdp && (
         <>
           <FormField>
             <Label htmlFor="readerIn.address">Address</Label>

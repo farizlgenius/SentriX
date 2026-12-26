@@ -70,6 +70,7 @@ public sealed class UtilitiesHelper
     var reversed = data.Reverse().ToArray(); // Reverse the byte array
     return BitConverter.ToString(reversed).Replace("-", "_");
   }
+  
 
   public static string ByteToHex(byte[] data)
   {

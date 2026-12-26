@@ -448,8 +448,14 @@ const DoorAdvanceForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
                                                             setDto(prev => ({
                                                                   ...prev,
                                                                   interiorPushButton: prev.interiorPushButton == null ? null : {
-                                                                        ...prev.interiorPushButton,
-                                                                        deviceModuleGuid: e.target.value,
+                                                                        slotNo:-1,
+                                                                        mode:InputMode.NO,
+                                                                        longPress:0,
+                                                                        deviceModule: {
+                                                                              guid:e.target.value,
+                                                                              name:null,
+                                                                              vendor:null
+                                                                        }
                                                                   }
                                                             }))
                                                       }
@@ -461,7 +467,7 @@ const DoorAdvanceForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
                                           <FormField>
                                                 <Label>ilPB In - Slot</Label>
                                                 <Select
-                                                      isString={true}
+                                                      isString={false}
                                                       disabled={isReadOnly}
                                                       name="interiorPushButton.slotNo"
                                                       options={inputOption}
@@ -477,7 +483,7 @@ const DoorAdvanceForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
                                                       }
                                                       }
                                                       className="dark:bg-dark-900"
-                                                      defaultValue={dto.interiorPushOutputButton?.deviceModule.guid ?? ""}
+                                                      defaultValue={dto.interiorPushButton?.slotNo}
                                                 />
                                           </FormField>
                                           <FormField>
@@ -503,8 +509,13 @@ const DoorAdvanceForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
                                                             setDto(prev => ({
                                                                   ...prev,
                                                                   interiorPushOutputButton: prev.interiorPushOutputButton == null ? null : {
-                                                                        ...prev.interiorPushOutputButton,
-                                                                        deviceModuleGuid: e.target.value,
+                                                                        slotNo:-1,
+                                                                        mode:InputMode.NC,
+                                                                        deviceModule: {
+                                                                              guid:e.target.value,
+                                                                              name:null,
+                                                                              vendor:null
+                                                                        }
                                                                   }
                                                             }))
                                                       }
@@ -516,7 +527,7 @@ const DoorAdvanceForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
                                           <FormField>
                                                 <Label>ilPB Out - Slot</Label>
                                                 <Select
-                                                      isString={true}
+                                                      isString={false}
                                                       disabled={isReadOnly}
                                                       name="interiorPushButtonOutput.slotNo"
                                                       options={outputOption}
@@ -533,7 +544,7 @@ const DoorAdvanceForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
                                                       }
                                                       }
                                                       className="dark:bg-dark-900"
-                                                      defaultValue={dto.interiorPushOutputButton?.deviceModule.guid ?? ""}
+                                                      defaultValue={dto.interiorPushOutputButton?.slotNo}
                                                 />
                                           </FormField>
                                     </>

@@ -289,6 +289,8 @@ Queries/
   DeviceModuleGuidByExternalIdAndMacAndVendorQuery.cs
   DeviceModuleNameByExternalIdAndMacAndVendorQuery.cs
  Door/
+  BreakGlassExternalIdByGuidQuery.cs
+  BuzzerExternalIdByGuidQuery.cs
   DoorByMacQuery.cs
   DoorExternalIdMapGuidByGuidRangeQuery.cs
   DoorExternalIdRangeByGuidQuery.cs
