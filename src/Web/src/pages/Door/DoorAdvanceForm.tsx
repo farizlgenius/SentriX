@@ -17,12 +17,13 @@ import { OfflineMode } from "../../enum/OfflineMode";
 import { AeroInteriorPushButtonMetadata } from "../../model/Door/AeroInteriorPushButtonMetadata";
 import { AeroInteriorPushButtonOutputMetadata } from "../../model/Door/AeroInteriorPushButtonOutputMetadata";
 import { InteriorPushButtonDto } from "../../model/Door/InteriorPushButtonDto";
+import Button from "../../components/ui/button/Button";
 
 
 type ExtraProps = {
       moduleOption: Options[]
-      inputOption:Options[]
-      outputOption:Options[]
+      inputOption: Options[]
+      outputOption: Options[]
 };
 
 
@@ -32,11 +33,15 @@ const DoorAdvanceForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
       handleChange,
       setDto,
       setIsNext,
+      handleClick,
       moduleOption,
       inputOption,
       outputOption
 }) => {
       const isReadOnly = type == FormType.INFO;
+      const isFinished = dto.interiorPushButton?.slotNo == undefined || dto.interiorPushButton?.slotNo == -1;
+      const isModuleSelected = dto.interiorPushButton?.deviceModule.guid == "" || dto.interiorPushButton?.deviceModule == undefined;
+
       const [followRelay, setFollowRelay] = useState<boolean>(false);
       //const [deviceOption,setDeviceOption] = useState<Options[]>([]);
 
@@ -196,74 +201,7 @@ const DoorAdvanceForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
                               defaultValue={(dto.metadata as AeroDoorMetadata).defaultLedMode ?? 0}
                         />
                   </FormField>
-                  <FormField>
-                        <Label>Extended Feature</Label>
-                        <Select
-                              disabled={isReadOnly || dto.device.guid == ""}
-                              name="extend"
-                              options={
-                                    [
 
-                                          {
-                                                label: "None",
-                                                value: DoorExtendFeatureType.NONE,
-                                          },
-                                          {
-                                                label: "Classroom",
-                                                value: DoorExtendFeatureType.CLASSROOM,
-                                          },
-                                          {
-                                                label: "Office",
-                                                value: DoorExtendFeatureType.OFFICE,
-                                          },
-                                          {
-                                                label: "Privacy",
-                                                value: DoorExtendFeatureType.PRIVACY,
-                                          },
-                                          {
-                                                label: "Apartment",
-                                                value: DoorExtendFeatureType.APARTMENT,
-                                          }
-                                    ]}
-                              onChange={(e) => {
-                                    setDto(prev => ({
-                                          ...prev,
-                                          extendFeatureType: Number(e.target.value),
-                                          interiorPushButton: Number(e.target.value) == DoorExtendFeatureType.NONE ? null : {
-                                                slotNo: 0,
-                                                deviceModule: {
-                                                      guid:"",
-                                                      name:null,
-                                                      vendor:null
-                                                },
-                                                mode: InputMode.NO,
-                                                metadata:{
-                                                      mode:InputMode.NC,
-                                                      debounce:2,
-                                                      holdTime:0,
-                                                      longPress:0
-                                                }
-                                          },
-                                          interiorPushButtonOutput: Number(e.target.value) == DoorExtendFeatureType.NONE ? null : {
-                                                slotNo: 0,
-                                                deviceModule: {
-                                                      guid:"",
-                                                      name:null,
-                                                      vendor:null
-                                                },
-                                                metadata:{
-                                                      driveMode:DriveMode.Normal,
-                                                      offlineMode:OfflineMode.NoChange
-                                                }
-                                          },
-                                    }))
-
-                              }
-
-                              }
-                              defaultValue={dto.extendFeatureType}
-                        />
-                  </FormField>
                   <FormField className="col-span-2">
                         <div className="grid grid-cols-2 gap-5">
                               <Switch label={"Double Swipe Trigger"}
@@ -280,7 +218,7 @@ const DoorAdvanceForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
                                     defaultChecked={(dto.metadata as AeroDoorMetadata).doubleCard ?? false}
                               />
                               <Switch label={"Elevator Floor Select"}
-                              disabled={isReadOnly || dto.device.guid == ""}
+                                    disabled={isReadOnly || dto.device.guid == ""}
                                     onChange={(checked) => {
                                           setDto((prev) => ({
                                                 ...prev,
@@ -293,7 +231,7 @@ const DoorAdvanceForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
                                     defaultChecked={(dto.metadata as AeroDoorMetadata).outputSelectionTracking ?? false}
                               />
                               <Switch label={"Locked mode override"}
-                              disabled={isReadOnly || dto.device.guid == ""}
+                                    disabled={isReadOnly || dto.device.guid == ""}
                                     onChange={(checked) => {
                                           setDto((prev) => ({
                                                 ...prev,
@@ -306,7 +244,7 @@ const DoorAdvanceForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
                                     defaultChecked={(dto.metadata as AeroDoorMetadata).lockedOverrid ?? false}
                               />
                               <Switch label={"Decrease Use Limit"}
-                              disabled={isReadOnly || dto.device.guid == ""}
+                                    disabled={isReadOnly || dto.device.guid == ""}
                                     onChange={(checked) => {
                                           setDto((prev) => ({
                                                 ...prev,
@@ -319,7 +257,7 @@ const DoorAdvanceForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
                                     defaultChecked={(dto.metadata as AeroDoorMetadata).decreaseUseLimit ?? false}
                               />
                               <Switch label={"Require 1 Use Limit"}
-                              disabled={isReadOnly || dto.device.guid == ""}
+                                    disabled={isReadOnly || dto.device.guid == ""}
                                     onChange={(checked) => {
                                           setDto((prev) => ({
                                                 ...prev,
@@ -332,7 +270,7 @@ const DoorAdvanceForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
                                     defaultChecked={(dto.metadata as AeroDoorMetadata).requireUseLimit ?? false}
                               />
                               <Switch label={"Denied Duress"}
-                              disabled={isReadOnly || dto.device.guid == ""}
+                                    disabled={isReadOnly || dto.device.guid == ""}
                                     onChange={(checked) => {
                                           setDto((prev) => ({
                                                 ...prev,
@@ -345,7 +283,7 @@ const DoorAdvanceForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
                                     defaultChecked={(dto.metadata as AeroDoorMetadata).deniedDuress ?? false}
                               />
                               <Switch label={"Quiet REX"}
-                              disabled={isReadOnly || dto.device.guid == ""}
+                                    disabled={isReadOnly || dto.device.guid == ""}
                                     onChange={(checked) => {
                                           setDto((prev) => ({
                                                 ...prev,
@@ -358,7 +296,7 @@ const DoorAdvanceForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
                                     defaultChecked={(dto.metadata as AeroDoorMetadata).quietRex ?? false}
                               />
                               <Switch label={"Filter Status"}
-                              disabled={isReadOnly || dto.device.guid == ""}
+                                    disabled={isReadOnly || dto.device.guid == ""}
                                     onChange={(checked) => {
                                           setDto((prev) => ({
                                                 ...prev,
@@ -371,7 +309,7 @@ const DoorAdvanceForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
                                     defaultChecked={(dto.metadata as AeroDoorMetadata).filterStatus ?? false}
                               />
                               <Switch label={"Double Card Access"}
-                              disabled={isReadOnly || dto.device.guid == ""}
+                                    disabled={isReadOnly || dto.device.guid == ""}
                                     onChange={(checked) => {
                                           setDto((prev) => ({
                                                 ...prev,
@@ -384,7 +322,7 @@ const DoorAdvanceForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
                                     defaultChecked={(dto.metadata as AeroDoorMetadata).doubleCardAccess ?? false}
                               />
                               <Switch label={"Host Permission"}
-                              disabled={isReadOnly || dto.device.guid == ""}
+                                    disabled={isReadOnly || dto.device.guid == ""}
                                     onChange={(checked) => {
                                           setDto((prev) => ({
                                                 ...prev,
@@ -397,7 +335,7 @@ const DoorAdvanceForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
                                     defaultChecked={(dto.metadata as AeroDoorMetadata).hostPermission ?? false}
                               />
                               <Switch label={"Host Offline Grant"}
-                              disabled={isReadOnly || dto.device.guid == ""}
+                                    disabled={isReadOnly || dto.device.guid == ""}
                                     onChange={(checked) => {
                                           setDto((prev) => ({
                                                 ...prev,
@@ -411,7 +349,7 @@ const DoorAdvanceForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
                               />
                               <div className="flex gap-5">
                                     <Switch label={"Follower Relay"}
-                                    disabled={isReadOnly || dto.device.guid == ""}
+                                          disabled={isReadOnly || dto.device.guid == ""}
                                           onChange={(checked) => {
                                                 setFollowRelay(checked)
                                           }}
@@ -442,158 +380,6 @@ const DoorAdvanceForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
                               )
                         }
                   </div>
-                  <div className="col-span-2 grid grid-cols-2 gap-5">
-                        {
-                              dto.extendFeatureType != DoorExtendFeatureType.NONE && (
-                                    <>
-                                          <FormField>
-                                                <Label>ilPB In - Module</Label>
-                                                <Select
-                                                      isString={true}
-                                                      disabled={isReadOnly}
-                                                      name="interiorPushButton.module"
-                                                      options={moduleOption}
-                                                      placeholder="Select Option"
-                                                      onChange={(e) => {
-                                                            handleChange(e)
-                                                            setDto(prev => ({
-                                                                  ...prev,
-                                                                  interiorPushButton: prev.interiorPushButton == null ? null : {
-                                                                        slotNo:-1,
-                                                                        deviceModule: {
-                                                                              guid:e.target.value,
-                                                                              name:null,
-                                                                              vendor:null
-                                                                        },
-                                                                        metadata:{
-                                                                              longPress:0,
-                                                                              mode:InputMode.NC,
-                                                                              holdTime:2,
-                                                                              debounce:2
-                                                                        }
-                                                                  }
-                                                            }))
-                                                      }
-                                                      }
-                                                      className="dark:bg-dark-900"
-                                                      defaultValue={dto.interiorPushButton?.deviceModule.guid ?? ""}
-                                                />
-                                          </FormField>
-                                          <FormField>
-                                                <Label>ilPB In - Slot</Label>
-                                                <Select
-                                                      isString={false}
-                                                      disabled={isReadOnly}
-                                                      name="interiorPushButton.slotNo"
-                                                      options={inputOption}
-                                                      placeholder="Select Option"
-                                                      onChange={(e) => {
-                                                            setDto(prev => ({
-                                                                  ...prev,
-                                                                  interiorPushButton: prev.interiorPushButton == null ? null : {
-                                                                        ...prev.interiorPushButton,
-                                                                        slotNo: Number(e.target.value),
-                                                                  }
-                                                            }))
-                                                      }
-                                                      }
-                                                      className="dark:bg-dark-900"
-                                                      defaultValue={dto.interiorPushButton?.slotNo}
-                                                />
-                                          </FormField>
-                                          <FormField>
-                                                <Label>ilPB In - Longpress</Label>
-                                                <Input type="number" defaultValue={0} value={(dto.interiorPushButton?.metadata as AeroInteriorPushButtonMetadata)?.longPress} onChange={e => setDto(prev => ({
-                                                      ...prev,
-                                                      interiorPushButton:prev.interiorPushButton == null ? null : {
-                                                            ...prev.interiorPushButton,
-                                                            metadata:{
-                                                                  ...prev.interiorPushButton.metadata as AeroInteriorPushButtonMetadata,
-                                                                  longPress: Number(e.target.value)
-                                                            }
-                                                      }
-                                                }))} />
-                                          </FormField>
-                                          <FormField>
-                                                <Label>ilPB Out - Module</Label>
-                                                <Select
-                                                      isString={true}
-                                                      disabled={isReadOnly}
-                                                      name="interiorPushButtonOutput.module"
-                                                      options={moduleOption}
-                                                      placeholder="Select Option"
-                                                      onChange={(e) => {
-                                                            handleChange(e)
-                                                            setDto(prev => ({
-                                                                  ...prev,
-                                                                  interiorPushButtonOutput: prev.interiorPushButtonOutput == null ? null : {
-                                                                        slotNo:-1,
-                                                                        deviceModule: {
-                                                                              guid:e.target.value,
-                                                                              name:null,
-                                                                              vendor:null
-                                                                        },
-                                                                         metadata:{
-                                                                              driveMode:DriveMode.Normal,
-                                                                              offlineMode:OfflineMode.NoChange
-                                                                        }
-                                                                  }
-                                                            }))
-                                                      }
-                                                      }
-                                                      className="dark:bg-dark-900"
-                                                      defaultValue={dto.interiorPushButtonOutput?.deviceModule.guid ?? ""}
-                                                />
-                                          </FormField>
-                                          <FormField>
-                                                <Label>ilPB Out - Slot</Label>
-                                                <Select
-                                                      isString={false}
-                                                      disabled={isReadOnly}
-                                                      name="interiorPushButtonOutput.slotNo"
-                                                      options={outputOption}
-                                                      placeholder="Select Option"
-                                                      onChange={(e) => {
-                                                            
-                                                            setDto(prev => ({
-                                                                  ...prev,
-                                                                  interiorPushButtonOutput: prev.interiorPushButtonOutput == null ? null : {
-                                                                        ...prev.interiorPushButtonOutput,
-                                                                        slotNo: Number(e.target.value),
-                                                                  }
-                                                            }))
-                                                      }
-                                                      }
-                                                      className="dark:bg-dark-900"
-                                                      defaultValue={dto.interiorPushButtonOutput?.slotNo}
-                                                />
-                                          </FormField>
-                                    </>
-
-                              )
-                        }
-                  </div>
-
-
-                  {/* <FormField>
-        <Label>Device</Label>
-        <Select
-          isString={true}
-          disabled={isReadOnly}
-          name={"deviceGuid"}
-          options={deviceOption}
-          onChange={(e) => {
-            setDto(prev => ({
-              ...prev,
-              deviceGuid: e.target.value
-            }))
-            handleChange(e)
-         
-          }
-          }
-          defaultValue={dto.deviceGuid}
-        />
-      </FormField> */}
             </div>
       );
 };

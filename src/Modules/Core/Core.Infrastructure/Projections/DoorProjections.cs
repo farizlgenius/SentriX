@@ -105,7 +105,8 @@ public static class DoorProjections
       x.interior_push_button.device_module.name,
       x.interior_push_button.device_module.device.vendor
     ),
-    x.interior_push_button.metadata
+    x.interior_push_button.metadata,
+    x.interior_push_button.guid
   ),
   x.interior_push_button_output == null ? null : new InteriorPushButtonOutputDto(
     x.interior_push_button_output.slot_no,
@@ -114,7 +115,8 @@ public static class DoorProjections
       x.interior_push_button_output.device_module.name,
       x.interior_push_button_output.device_module.device.vendor
     ),
-    x.interior_push_button_output.metadata
+    x.interior_push_button_output.metadata,
+    x.interior_push_button_output.guid
   ),
   x.location == null ? null : new BaseDto(
     x.location.guid,

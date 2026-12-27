@@ -161,7 +161,7 @@ public sealed class DoorService(
         x.SlotNo,
         x.Metadata,
         x.DeviceModule.Guid == null || x.DeviceModule == null ? throw new BadRequestException($"Device module GUID is required for rex") : deviceModules[x.DeviceModule.Guid ?? Guid.Empty].id,
-        x.TimeZone == null ? (short)1 : timeZones[x.TimeZone.Guid ?? Guid.Empty].id
+        x.TimeZone == null ? (short)0 : timeZones[x.TimeZone.Guid ?? Guid.Empty].id
       ))],
         dto.Bg == null ? null : new BreakGlass(
           $"{dto.Name} (Break Glass)",
@@ -213,7 +213,7 @@ public sealed class DoorService(
           (short)x.SlotNo,
           x.Metadata,
           x.DeviceModule == null || x.DeviceModule.Guid == null ? throw new BadRequestException($"Device module GUID is required for rex") : deviceModules[x.DeviceModule.Guid ?? Guid.Empty].externalId,
-          x.TimeZone == null || x.TimeZone.Guid == null ? (short)1 : timeZones[x.TimeZone.Guid ?? Guid.Empty].externalId
+          x.TimeZone == null || x.TimeZone.Guid == null ? (short)0 : timeZones[x.TimeZone.Guid ?? Guid.Empty].externalId
       ));
     }
   

@@ -290,7 +290,7 @@ handleClick,
                   ...prev.relay,
                   metadata: {
                     ...(prev.relay.metadata as AeroRelayMetadata),
-                    offlineMode: Number(e.target.value)
+                    strikeMode: Number(e.target.value)
                   }
                 }
                 :
@@ -299,7 +299,7 @@ handleClick,
           }}
           className="dark:bg-dark-900"
           defaultValue={
-            (dto.relay?.metadata as AeroRelayMetadata)?.offlineMode ?? -1
+            (dto.relay?.metadata as AeroRelayMetadata)?.strikeMode ?? -1
           }
         />
       </FormField>

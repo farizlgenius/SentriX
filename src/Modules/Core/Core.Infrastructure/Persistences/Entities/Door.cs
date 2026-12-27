@@ -61,6 +61,8 @@ public sealed class Door : BaseEntity,IAuditableEntity
     ];
     extended_feature_type = d.ExtendFeatureType;
     this.triggers = [.. triggers.Select(x => new Trigger(x))];
+    interior_push_button = d.InteriorPushButton == null ? null : new InteriorPushButton(d.InteriorPushButton);
+    interior_push_button_output = d.InteriorPushButtonOutput == null ? null : new InteriorPushButtonOutput(d.InteriorPushButtonOutput);
   }
 
   public Door(Domain.Entities.Door d) : base(d.Guid,d.ExternalId,d.AltrExternalId)
@@ -82,6 +84,8 @@ public sealed class Door : BaseEntity,IAuditableEntity
       new(1,1)
     ];
     extended_feature_type = d.ExtendFeatureType;
+    interior_push_button = d.InteriorPushButton == null ? null : new InteriorPushButton(d.InteriorPushButton);
+    interior_push_button_output = d.InteriorPushButtonOutput == null ? null : new InteriorPushButtonOutput(d.InteriorPushButtonOutput);
   }
 
 

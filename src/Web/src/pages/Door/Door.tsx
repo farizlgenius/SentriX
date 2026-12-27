@@ -64,6 +64,8 @@ import { DoorExtendFeatureType } from "../../enum/DoorExtendFeatureType";
 import { AeroSlotType, useAeroComponentLayout } from "../../context/AeroComponentLayoutContext";
 import { BaseDto } from "../../model/BaseDto";
 import DoorSecondRexOutForm from "./DoorSecondRexOutForm";
+import InteriorPushButtonForm from "./InteriorPushButtonForm";
+import InteriorPushButtonOutputForm from "./InteriorPushButtonOutputForm";
 
 // ACR Page
 const DOOR_TABLE_HEADER: string[] = [
@@ -92,9 +94,9 @@ const Door = () => {
   } = usePopup();
 
 
-  const defaultOption:Options = {
-    label:"Not set",
-    value:-1
+  const defaultOption: Options = {
+    label: "Not set",
+    value: -1
   }
 
   const defaultDoorDto: DoorDto = {
@@ -131,14 +133,14 @@ const Door = () => {
     interiorPushButton: null,
     interiorPushButtonOutput: null,
     device: {
-      guid:"",
-      name:null,
-      vendor:Vendor.aero
+      guid: "",
+      name: null,
+      vendor: Vendor.aero
     },
     location: {
-      guid:"",
-      name:null,
-      vendor:null
+      guid: "",
+      name: null,
+      vendor: null
     }
   };
   const [dto, setDto] = useState<DoorDto>(defaultDoorDto);
@@ -417,9 +419,9 @@ const Door = () => {
   const [inputOption, setInputOption] = useState<Options[]>([]);
   const [outputOption, setOutputOption] = useState<Options[]>([]);
   const [timeOption, setTimeOption] = useState<Options[]>([]);
-  const [readerModule,setReaderModule] = useState<string>("")
-  const [inputModule,setInputModule] = useState<string>("")
-  const [outputModule,setOutputModule] = useState<string>("")
+  const [readerModule, setReaderModule] = useState<string>("")
+  const [inputModule, setInputModule] = useState<string>("")
+  const [outputModule, setOutputModule] = useState<string>("")
 
 
   const fetchDevice = async () => {
@@ -450,26 +452,26 @@ const Door = () => {
   }
 
   const fetchReader = async (guid: string) => {
-    if(guid == readerModule)
-        return;
+    if (guid == readerModule)
+      return;
 
     var res = await send.get(ModuleEndpoint.GET_READER_SLOT(guid))
     setReaderOption(res.data.data);
   }
 
   const fetchInput = async (guid: string) => {
-    if(guid == inputModule)
-        return;
-      
+    if (guid == inputModule)
+      return;
+
 
     var res = await send.get(ModuleEndpoint.GET_INPUT_SLOT(guid))
     setInputOption(res.data.data);
   }
 
   const fetchOutput = async (guid: string) => {
-    if(guid == outputModule)
-        return;
-      
+    if (guid == outputModule)
+      return;
+
 
     var res = await send.get(ModuleEndpoint.GET_OUTPUT_SLOT(guid))
     setOutputOption(res.data.data);
@@ -511,6 +513,8 @@ const Door = () => {
         let parsedRex1Metadata = null;
         let parsedBgMetadata = null;
         let parsedBuzzerMetadata = null;
+        let parsedInteriorPushButton = null;
+        let parsedInteriorPushButtonOutput = null;
 
         let readerIn = door.readers.find(x => x.readerDirection == ReaderDirection.In)?.metadata
         let readerOut = door.readers.find(x => x.readerDirection == ReaderDirection.Out)?.metadata
@@ -520,6 +524,8 @@ const Door = () => {
         let rex1 = door.rexes.length > 1 && door.rexes[1].metadata;
         let bg = door.bg?.metadata;
         let buzzer = door.buzzer?.metadata;
+        let interiorPushButton = door.interiorPushButton?.metadata;
+        let interiorPushButtonOutput = door.interiorPushButtonOutput?.metadata;
 
 
         parsedMetadata = door.metadata == undefined || door.metadata == "" ? "" : JSON.parse(door.metadata as string);
@@ -531,6 +537,8 @@ const Door = () => {
         parsedRex1Metadata = rex1 == "" || rex1 == undefined ? "" : JSON.parse(rex1 as string);
         parsedBgMetadata = bg == "" || bg == undefined ? "" : JSON.parse(bg as string);
         parsedBuzzerMetadata = buzzer == "" || buzzer == undefined ? "" : JSON.parse(buzzer as string);
+        parsedInteriorPushButton = interiorPushButton == "" || interiorPushButton == undefined ? "" : JSON.parse(interiorPushButton as string);
+        parsedInteriorPushButtonOutput = interiorPushButtonOutput == "" || interiorPushButtonOutput == undefined ? "" : JSON.parse(interiorPushButtonOutput as string);
 
         return {
           ...door,
@@ -568,13 +576,20 @@ const Door = () => {
           ),
           bg: door.bg ? {
             ...door.bg,
-            metadata:parsedBgMetadata
+            metadata: parsedBgMetadata
           } : null,
           buzzer: door.buzzer ? {
             ...door.buzzer,
-            metadata:parsedBuzzerMetadata
+            metadata: parsedBuzzerMetadata
+          } : null,
+          interiorPushButton:door.interiorPushButton ? {
+            ...door.interiorPushButton,
+            metadata:parsedInteriorPushButton
+          } : null,
+          interiorPushButtonOutput:door.interiorPushButtonOutput ? {
+            ...door.interiorPushButtonOutput,
+            metadata:parsedInteriorPushButtonOutput
           } : null
-
         };
       });
 
@@ -668,20 +683,7 @@ const Door = () => {
     },
   ];
 
-  // const content: FormContent[] = [
-  //   {
-  //     label: "Door",
-  //     content: (
-  //       <DoorForm
-  //         handleClick={handleClick}
-  //         dto={doorDto}
-  //         setDto={setDoorDto}
-  //         type={formType}
-  //       />
-  //     ),
-  //     icon: <DoorIcon />,
-  //   },
-  // ];
+
 
   const content: FormContent[] = [
     {
@@ -771,6 +773,24 @@ const Door = () => {
           icon: <OnIcon />,
           content: <DoorBGForm dto={dto} setDto={setDto} type={formType} moduleOption={inputModuleOption} handleChange={handleChange} setIsNext={setIsNext} handleClick={handleClick} />,
         },
+        ...(dto.extendFeatureType !== DoorExtendFeatureType.NONE
+          ? [
+            {
+              label: "InteriorPushButton",
+              icon: <DoorOutIcon />,
+              content: (
+                <InteriorPushButtonForm dto={dto} setDto={setDto} type={formType} moduleOption={inputModuleOption} handleChange={handleChange} setIsNext={setIsNext} handleClick={handleClick} inputOption={inputOption} />
+              ),
+            },
+            {
+              label: "InteriorPushButtonOutput",
+              icon: <DoorOutIcon />,
+              content: (
+                <InteriorPushButtonOutputForm dto={dto} setDto={setDto} type={formType} moduleOption={outputModuleOption} handleChange={handleChange} setIsNext={setIsNext} handleClick={handleClick} />
+              ),
+            },
+          ]
+          : []),
         {
           label: "Advance",
           icon: <DoorIcon />,
@@ -952,11 +972,13 @@ const Door = () => {
     | "Buzzer"
     | "BreakGlass"
     | "Sensor"
-    | "Advance";
+    | "Advance"
+    | "InteriorPushButton"
+    | "InteriorPushButtonOutput";
 
 
   const [selectedComponent, setSelectedComponent] =
-    useState<DoorComponent>("DoorIn");
+    useState<DoorComponent>("General");
 
 
   const hasAssignedSlot = (
@@ -991,6 +1013,8 @@ const Door = () => {
     Buzzer: hasAssignedSlot(dto.buzzer),
     BreakGlass: hasAssignedSlot(dto.bg),
     Sensor: hasAssignedSlot(dto.sensor),
+    InteriorPushButtonOutput: hasAssignedSlot(dto.interiorPushButtonOutput),
+    InteriorPushButton: hasAssignedSlot(dto.interiorPushButton),
     General: false,
     Advance: false
   };
@@ -1009,20 +1033,20 @@ const Door = () => {
   // ];
 
   const requiredSetup = [
-  {
-    label: "General information",
-    configured: Boolean(dto.name.trim() && dto.device.guid?.trim()),
-  },
-  {
-    label: "Reader in",
-    configured: configured.DoorIn,
-  },
-  // ...(dto.type === DoorType.Dual
-  //   ? [{ label: "Reader out", configured: configured.DoorOut }]
-  //   : []),
-  // { label: "Relay", configured: configured.Relay },
-  // { label: "Sensor", configured: configured.Sensor },
-];
+    {
+      label: "General information",
+      configured: Boolean(dto.name.trim() && dto.device.guid?.trim()),
+    },
+    {
+      label: "Reader in",
+      configured: configured.DoorIn,
+    },
+    // ...(dto.type === DoorType.Dual
+    //   ? [{ label: "Reader out", configured: configured.DoorOut }]
+    //   : []),
+    // { label: "Relay", configured: configured.Relay },
+    // { label: "Sensor", configured: configured.Sensor },
+  ];
   const missingRequirements = requiredSetup
     .filter((requirement) => !requirement.configured)
     .map((requirement) => requirement.label);
@@ -1038,10 +1062,12 @@ const Door = () => {
     Buzzer: "Buzzer",
     BreakGlass: "BreakGlass",
     Sensor: "Sensor",
-    Advance: "Advance"
+    Advance: "Advance",
+    InteriorPushButton: "InteriorPushButton",
+    InteriorPushButtonOutput: "InteriorPushButtonOutput"
   };
   const tabComponents: Partial<Record<string, DoorComponent>> = {
-    General : "General",
+    General: "General",
     DoorIn: "DoorIn",
     DoorOut: "DoorOut",
     Rex1: "Rex1",
@@ -1050,7 +1076,9 @@ const Door = () => {
     Buzzer: "Buzzer",
     BreakGlass: "BreakGlass",
     Sensor: "Sensor",
-    Advance : "Advance"
+    Advance: "Advance",
+    InteriorPushButton: "InteriorPushButton",
+    InteriorPushButtonOutput: "InteriorPushButtonOutput"
   };
 
   const handleLayoutSelect = (component: DoorComponent) => {
@@ -1087,7 +1115,9 @@ const Door = () => {
       Buzzer: "Buzzer",
       BreakGlass: "BreakGlass",
       Sensor: "Sensor",
-      Advance: "Advance"
+      Advance: "Advance",
+      InteriorPushButton: "InteriorPushButton",
+      InteriorPushButtonOutput: "InteriorPushButtonOutput"
     };
     const device = (
       id: DoorComponent,
@@ -1148,7 +1178,7 @@ const Door = () => {
     const slotCategory: AeroSlotType =
       selected === "DoorIn" || selected === "DoorOut"
         ? "reader"
-        : selected === "Rex1" || selected === "Rex2" || selected === "BreakGlass" || selected === "Sensor"
+        : selected === "Rex1" || selected === "Rex2" || selected === "BreakGlass" || selected === "Sensor" || selected === "InteriorPushButton"
           ? "input"
           : "output";
 
@@ -1315,43 +1345,43 @@ const Door = () => {
 
                 {dto.type == DoorType.Dual
                   ? <>
-                  {device("DoorOut", 665, 255, 16, 38)}
+                    {device("DoorOut", 665, 255, 16, 38)}
                     <text
-                  x="700"
-                  y="280"
-                  className="fill-gray-900 dark:fill-gray-100"
-                  fontSize="15"
-                  fontWeight="600"
-                >
-                  {"Reader"}
-                </text>
+                      x="700"
+                      y="280"
+                      className="fill-gray-900 dark:fill-gray-100"
+                      fontSize="15"
+                      fontWeight="600"
+                    >
+                      {"Reader"}
+                    </text>
                   </>
-                  : 
+                  :
                   <>
-                  {device("Rex1", 665, 255, 16, 38)}
-                  <text
-                  x="700"
-                  y="280"
-                  className="fill-gray-900 dark:fill-gray-100"
-                  fontSize="15"
-                  fontWeight="600"
-                >
-                  {"Rex1"}
-                </text>
-                {device("Rex2", 665, 300, 16, 38)}
-                  <text
-                  x="700"
-                  y="325"
-                  className="fill-gray-900 dark:fill-gray-100"
-                  fontSize="15"
-                  fontWeight="600"
-                >
-                  {"Rex2"}
-                </text>
+                    {device("Rex1", 665, 255, 16, 38)}
+                    <text
+                      x="700"
+                      y="280"
+                      className="fill-gray-900 dark:fill-gray-100"
+                      fontSize="15"
+                      fontWeight="600"
+                    >
+                      {"Rex1"}
+                    </text>
+                    {device("Rex2", 665, 300, 16, 38)}
+                    <text
+                      x="700"
+                      y="325"
+                      className="fill-gray-900 dark:fill-gray-100"
+                      fontSize="15"
+                      fontWeight="600"
+                    >
+                      {"Rex2"}
+                    </text>
                   </>
-                  
-                  }
-                
+
+                }
+
                 <text
                   x="580"
                   y="433"
@@ -1401,7 +1431,7 @@ const Door = () => {
                             reader.readerDirection == ReaderDirection.In ? { ...reader, slotNo: e } : reader
                           )
                         }))
-                        setReaderOption(Helper.updateOptionIsTaken(readerOption,e,dto.readers.find(x => x.readerDirection == ReaderDirection.In)?.slotNo))
+                        setReaderOption(Helper.updateOptionIsTaken(readerOption, e, dto.readers.find(x => x.readerDirection == ReaderDirection.In)?.slotNo))
                         setComponentLayout(false);
                         console.log(dto.readers)
                         break;
@@ -1412,7 +1442,7 @@ const Door = () => {
                             reader.readerDirection == ReaderDirection.Out ? { ...reader, slotNo: e } : reader
                           )
                         }))
-                        setReaderOption(Helper.updateOptionIsTaken(readerOption,e,dto.readers.find(x => x.readerDirection == ReaderDirection.Out)?.slotNo))
+                        setReaderOption(Helper.updateOptionIsTaken(readerOption, e, dto.readers.find(x => x.readerDirection == ReaderDirection.Out)?.slotNo))
                         setComponentLayout(false);
                         console.log(dto.readers)
                         break;
@@ -1434,7 +1464,7 @@ const Door = () => {
                             :
                             prev.bg
                         }))
-                        setInputOption(Helper.updateOptionIsTaken(inputOption,e,dto.bg?.slotNo))
+                        setInputOption(Helper.updateOptionIsTaken(inputOption, e, dto.bg?.slotNo))
                         setComponentLayout(false);
                         break;
                       case "Sensor":
@@ -1449,39 +1479,54 @@ const Door = () => {
                             :
                             prev.sensor
                         }))
-                        setInputOption(Helper.updateOptionIsTaken(inputOption,e,dto.sensor?.slotNo))
+                        setInputOption(Helper.updateOptionIsTaken(inputOption, e, dto.sensor?.slotNo))
                         setComponentLayout(false);
                         break;
                       case "Rex1":
                         setDto((prev) => ({
-                            ...prev,
-                            rexes: prev.rexes.map((d,i) => 
-                            i == 0 ? 
-                            {
-                              ...d,
-                              slotNo:e
-                            }
-                            :
-                            d
-                            )
-                          }))
-                        setInputOption(Helper.updateOptionIsTaken(inputOption,e,dto.rexes[0]?.slotNo))
+                          ...prev,
+                          rexes: prev.rexes.map((d, i) =>
+                            i == 0 ?
+                              {
+                                ...d,
+                                slotNo: e
+                              }
+                              :
+                              d
+                          )
+                        }))
+                        setInputOption(Helper.updateOptionIsTaken(inputOption, e, dto.rexes[0]?.slotNo))
                         setComponentLayout(false);
                         break;
                       case "Rex2":
                         setDto((prev) => ({
-                            ...prev,
-                            rexes: prev.rexes.map((d,i) => 
-                            i == 1 ? 
+                          ...prev,
+                          rexes: prev.rexes.map((d, i) =>
+                            i == 1 ?
+                              {
+                                ...d,
+                                slotNo: e
+                              }
+                              :
+                              d
+                          )
+                        }))
+                        setInputOption(Helper.updateOptionIsTaken(inputOption, e, dto.rexes[1]?.slotNo))
+                        setComponentLayout(false);
+                        break;
+                      case "InteriorPushButton":
+                        setDto((prev) => ({
+                          ...prev,
+                          interiorPushButton: prev.interiorPushButton != null
+                            ?
                             {
-                              ...d,
-                              slotNo:e
+                              ...prev.interiorPushButton,
+                              slotNo: e
                             }
                             :
-                            d
-                            )
-                          }))
-                        setInputOption(Helper.updateOptionIsTaken(inputOption,e,dto.rexes[1]?.slotNo))
+                            prev.interiorPushButton
+                        }))
+                        setInputOption(Helper.updateOptionIsTaken(inputOption, e, dto.interiorPushButton?.slotNo))
                         setComponentLayout(false);
                         break;
                       default:
@@ -1501,7 +1546,7 @@ const Door = () => {
                             :
                             prev.buzzer
                         }))
-                        setOutputOption(Helper.updateOptionIsTaken(outputOption,e,dto.buzzer?.slotNo))
+                        setOutputOption(Helper.updateOptionIsTaken(outputOption, e, dto.buzzer?.slotNo))
                         setComponentLayout(false);
                         break;
                       case "Relay":
@@ -1514,7 +1559,20 @@ const Door = () => {
                             } :
                             prev.relay
                         }))
-                        setOutputOption(Helper.updateOptionIsTaken(outputOption,e,dto.relay?.slotNo))
+                        setOutputOption(Helper.updateOptionIsTaken(outputOption, e, dto.relay?.slotNo))
+                        setComponentLayout(false);
+                        break;
+                      case "InteriorPushButtonOutput":
+                        setDto((prev) => ({
+                          ...prev,
+                          interiorPushButtonOutput: prev.interiorPushButtonOutput != null ?
+                            {
+                              ...prev.interiorPushButtonOutput,
+                              slotNo: e
+                            } :
+                            prev.interiorPushButtonOutput
+                        }))
+                        setOutputOption(Helper.updateOptionIsTaken(outputOption, e, dto.interiorPushButtonOutput?.slotNo))
                         setComponentLayout(false);
                         break;
                       default:
@@ -1526,14 +1584,14 @@ const Door = () => {
                 }
               }}
               selectedSlot={
-                selectedComponent == componentTabs.DoorIn ? dto.readers.find(x => x.readerDirection == ReaderDirection.In)?.slotNo : 
+                selectedComponent == componentTabs.DoorIn ? dto.readers.find(x => x.readerDirection == ReaderDirection.In)?.slotNo :
                   selectedComponent == componentTabs.DoorOut ? dto.readers.find(x => x.readerDirection == ReaderDirection.Out)?.slotNo :
                     selectedComponent == componentTabs.Relay ? dto.relay?.slotNo :
                       selectedComponent == componentTabs.Sensor ? dto.sensor?.slotNo :
                         selectedComponent == componentTabs.Buzzer ? dto.buzzer?.slotNo :
                           selectedComponent == componentTabs.BreakGlass ? dto.bg?.slotNo :
                             dto.rexes.length > 0 ? dto.rexes[0].slotNo : -1
-                }
+              }
             />
         }
 
