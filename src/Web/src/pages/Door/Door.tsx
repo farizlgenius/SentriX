@@ -129,7 +129,7 @@ const Door = () => {
     followerRelay: null,
     extendFeatureType: DoorExtendFeatureType.NONE,
     interiorPushButton: null,
-    interiorPushOutputButton: null,
+    interiorPushButtonOutput: null,
     device: {
       guid:"",
       name:null,
@@ -223,6 +223,12 @@ const Door = () => {
           if (dto.bg != null) {
             dto.bg.metadata = typeof dto.bg.metadata === 'string' ? dto.bg.metadata : JSON.stringify(dto.bg.metadata)
           }
+          if (dto.interiorPushButton != null) {
+            dto.interiorPushButton.metadata = typeof dto.interiorPushButton.metadata === 'string' ? dto.interiorPushButton.metadata : JSON.stringify(dto.interiorPushButton.metadata)
+          }
+          if (dto.interiorPushButtonOutput != null) {
+            dto.interiorPushButtonOutput.metadata = typeof dto.interiorPushButtonOutput.metadata === 'string' ? dto.interiorPushButtonOutput.metadata : JSON.stringify(dto.interiorPushButtonOutput.metadata)
+          }
           dto.metadata = typeof dto.metadata === 'string' ? dto.metadata : JSON.stringify(dto.metadata)
           dto.location.guid = locationGuid;
           const res = await send.post(DoorEndpoint.CREATE, dto);
@@ -265,6 +271,12 @@ const Door = () => {
           // Bg
           if (dto.bg != null) {
             dto.bg.metadata = typeof dto.bg.metadata === 'string' ? dto.bg.metadata : JSON.stringify(dto.bg.metadata)
+          }
+          if (dto.interiorPushButton != null) {
+            dto.interiorPushButton.metadata = typeof dto.interiorPushButton.metadata === 'string' ? dto.interiorPushButton.metadata : JSON.stringify(dto.interiorPushButton.metadata)
+          }
+          if (dto.interiorPushButtonOutput != null) {
+            dto.interiorPushButtonOutput.metadata = typeof dto.interiorPushButtonOutput.metadata === 'string' ? dto.interiorPushButtonOutput.metadata : JSON.stringify(dto.interiorPushButtonOutput.metadata)
           }
           dto.metadata = typeof dto.metadata === 'string' ? dto.metadata : JSON.stringify(dto.metadata)
           dto.location.guid = locationGuid;

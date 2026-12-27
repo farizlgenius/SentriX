@@ -12,6 +12,11 @@ import Input from "../../components/form/input/InputField";
 import { Options } from "../../model/Options";
 import { InputMode } from "../../enum/InputMode";
 import { Vendor } from "../../enum/Vendor";
+import { DriveMode } from "../../enum/DriveMode";
+import { OfflineMode } from "../../enum/OfflineMode";
+import { AeroInteriorPushButtonMetadata } from "../../model/Door/AeroInteriorPushButtonMetadata";
+import { AeroInteriorPushButtonOutputMetadata } from "../../model/Door/AeroInteriorPushButtonOutputMetadata";
+import { InteriorPushButtonDto } from "../../model/Door/InteriorPushButtonDto";
 
 
 type ExtraProps = {
@@ -232,18 +237,24 @@ const DoorAdvanceForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
                                                       vendor:null
                                                 },
                                                 mode: InputMode.NO,
-                                                vendor: Vendor.aero,
-                                                longPress: 0
+                                                metadata:{
+                                                      mode:InputMode.NC,
+                                                      debounce:2,
+                                                      holdTime:0,
+                                                      longPress:0
+                                                }
                                           },
-                                          interiorPushOutputButton: Number(e.target.value) == DoorExtendFeatureType.NONE ? null : {
+                                          interiorPushButtonOutput: Number(e.target.value) == DoorExtendFeatureType.NONE ? null : {
                                                 slotNo: 0,
                                                 deviceModule: {
                                                       guid:"",
                                                       name:null,
                                                       vendor:null
                                                 },
-                                                mode: InputMode.NO,
-                                                vendor: Vendor.aero,
+                                                metadata:{
+                                                      driveMode:DriveMode.Normal,
+                                                      offlineMode:OfflineMode.NoChange
+                                                }
                                           },
                                     }))
 
@@ -449,12 +460,16 @@ const DoorAdvanceForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
                                                                   ...prev,
                                                                   interiorPushButton: prev.interiorPushButton == null ? null : {
                                                                         slotNo:-1,
-                                                                        mode:InputMode.NO,
-                                                                        longPress:0,
                                                                         deviceModule: {
                                                                               guid:e.target.value,
                                                                               name:null,
                                                                               vendor:null
+                                                                        },
+                                                                        metadata:{
+                                                                              longPress:0,
+                                                                              mode:InputMode.NC,
+                                                                              holdTime:2,
+                                                                              debounce:2
                                                                         }
                                                                   }
                                                             }))
@@ -488,11 +503,14 @@ const DoorAdvanceForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
                                           </FormField>
                                           <FormField>
                                                 <Label>ilPB In - Longpress</Label>
-                                                <Input type="number" defaultValue={0} value={dto.interiorPushButton?.longPress} onChange={e => setDto(prev => ({
+                                                <Input type="number" defaultValue={0} value={(dto.interiorPushButton?.metadata as AeroInteriorPushButtonMetadata)?.longPress} onChange={e => setDto(prev => ({
                                                       ...prev,
                                                       interiorPushButton:prev.interiorPushButton == null ? null : {
                                                             ...prev.interiorPushButton,
-                                                            longPress:Number(e.target.value)
+                                                            metadata:{
+                                                                  ...prev.interiorPushButton.metadata as AeroInteriorPushButtonMetadata,
+                                                                  longPress: Number(e.target.value)
+                                                            }
                                                       }
                                                 }))} />
                                           </FormField>
@@ -508,20 +526,23 @@ const DoorAdvanceForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
                                                             handleChange(e)
                                                             setDto(prev => ({
                                                                   ...prev,
-                                                                  interiorPushOutputButton: prev.interiorPushOutputButton == null ? null : {
+                                                                  interiorPushButtonOutput: prev.interiorPushButtonOutput == null ? null : {
                                                                         slotNo:-1,
-                                                                        mode:InputMode.NC,
                                                                         deviceModule: {
                                                                               guid:e.target.value,
                                                                               name:null,
                                                                               vendor:null
+                                                                        },
+                                                                         metadata:{
+                                                                              driveMode:DriveMode.Normal,
+                                                                              offlineMode:OfflineMode.NoChange
                                                                         }
                                                                   }
                                                             }))
                                                       }
                                                       }
                                                       className="dark:bg-dark-900"
-                                                      defaultValue={dto.interiorPushOutputButton?.deviceModule.guid ?? ""}
+                                                      defaultValue={dto.interiorPushButtonOutput?.deviceModule.guid ?? ""}
                                                 />
                                           </FormField>
                                           <FormField>
@@ -536,15 +557,15 @@ const DoorAdvanceForm: React.FC<PropsWithChildren<FormProp<DoorDto> & ExtraProps
                                                             
                                                             setDto(prev => ({
                                                                   ...prev,
-                                                                  interiorPushOutputButton: prev.interiorPushOutputButton == null ? null : {
-                                                                        ...prev.interiorPushOutputButton,
+                                                                  interiorPushButtonOutput: prev.interiorPushButtonOutput == null ? null : {
+                                                                        ...prev.interiorPushButtonOutput,
                                                                         slotNo: Number(e.target.value),
                                                                   }
                                                             }))
                                                       }
                                                       }
                                                       className="dark:bg-dark-900"
-                                                      defaultValue={dto.interiorPushOutputButton?.slotNo}
+                                                      defaultValue={dto.interiorPushButtonOutput?.slotNo}
                                                 />
                                           </FormField>
                                     </>

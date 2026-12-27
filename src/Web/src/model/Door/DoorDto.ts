@@ -27,7 +27,7 @@ export interface DoorDto {
   bg:BgDto | null;
   extendFeatureType:DoorExtendFeatureType;
   interiorPushButton:InteriorPushButtonDto | null;
-  interiorPushOutputButton:InteriorPushButtonOutputDto | null;
+  interiorPushButtonOutput:InteriorPushButtonOutputDto | null;
   location:BaseDto;
   isActive: boolean;
   isDefault: boolean;

@@ -1,8 +1,8 @@
-import { InputMode } from "../../enum/InputMode";
 import { BaseDto } from "../BaseDto";
+import { AeroInteriorPushButtonOutputMetadata } from "./AeroInteriorPushButtonOutputMetadata";
 
 export interface InteriorPushButtonOutputDto{
       slotNo: number;
-      mode: InputMode;
+      metadata:string| AeroInteriorPushButtonOutputMetadata;
       deviceModule: BaseDto;
 }

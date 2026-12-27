@@ -64,10 +64,7 @@ public sealed class DoorService(
             // Reader Configuation
             foreach (var reader in readers)
             {
-                  var meta = JsonHelper.Deserialize<ReaderMetadata>(reader.metadata);
-                  if (meta == null)
-                        throw new Exception(MessageHelper.Common.DeserializeFailed("ReaderMetadata"));
-
+                  var meta = JsonHelper.Deserialize<ReaderMetadata>(reader.metadata) ?? throw new Exception(MessageHelper.Common.DeserializeFailed("ReaderMetadata"));
                   short osdpFlag = 0x00;
                   if (reader.readerMode == ReaderMode.Osdp)
                   {
